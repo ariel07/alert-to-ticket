@@ -1,0 +1,17 @@
+[project]
+name = "alert-to-ticket"
+version = "0.1.0"
+description = "CloudWatch alarm to SNS to Lambda to Jira Service Management ticket."
+readme = "README.md"
+requires-python = ">=3.14"
+
+[tool.ruff.lint]
+extend-select = ["I", "D", "B", "UP", "S"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = "src"
