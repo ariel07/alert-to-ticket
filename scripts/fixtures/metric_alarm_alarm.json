@@ -1,0 +1,27 @@
+{
+  "AlarmName": "demo-api-errors",
+  "AlarmDescription": "Synthetic demo alarm for the Alert-to-Ticket project",
+  "AWSAccountId": "123456789012",
+  "NewStateValue": "ALARM",
+  "NewStateReason": "Threshold Crossed: 1 datapoint (2.0) was greater than or equal to the threshold (1.0).",
+  "StateChangeTime": "2026-12-13T05:30:00.000+0000",
+  "Region": "US East (N. Virginia)",
+  "AlarmArn": "arn:aws:cloudwatch:us-east-1:123456789012:alarm:demo-api-errors",
+  "OldStateValue": "OK",
+  "Trigger": {
+    "MetricName": "Errors",
+    "Namespace": "AWS/Lambda",
+    "Statistic": "SUM",
+    "Unit": null,
+    "Dimensions": [
+      {
+        "name": "FunctionName",
+        "value": "demo-portfolio-api"
+      }
+    ],
+    "Period": 60,
+    "EvaluationPeriods": 1,
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "Threshold": 1.0
+  }
+}
