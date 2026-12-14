@@ -5,6 +5,10 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 
+class AlarmParseError(ValueError):
+    """Raised when an alarm message is invalid and cannot be parsed."""
+
+
 class AlarmState(StrEnum):
     """Documented CloudWatch alarm state values."""
 
@@ -35,8 +39,15 @@ def parse_alarm_message(raw: str) -> Alarm:
 
     Returns:
         The parsed alarm.
+
+    Raises:
+        AlarmParseError: If raw is not valid JSON.
     """
-    data = json.loads(raw)
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise AlarmParseError("alarm message is not valid JSON") from exc
+
     return Alarm(
         name=data["AlarmName"],
         arn=data["AlarmArn"],

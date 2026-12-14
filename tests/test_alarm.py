@@ -2,7 +2,9 @@
 
 from pathlib import Path
 
-from src.core.alarm import AlarmState, parse_alarm_message
+import pytest
+
+from src.core.alarm import AlarmParseError, AlarmState, parse_alarm_message
 
 FIXTURES = Path(__file__).resolve().parent.parent / "scripts" / "fixtures"
 ALARM_ARN = "arn:aws:cloudwatch:us-east-1:123456789012:alarm:demo-api-errors"
@@ -24,3 +26,16 @@ def test_parse_valid_metric_alarm() -> None:
     assert alarm.account_id == "123456789012"
     assert alarm.state_change_time == "2026-12-13T05:30:00.000+0000"
     assert alarm.description == "Synthetic demo alarm for the Alert-to-Ticket project"
+
+
+def test_parse_rejects_invalid_json() -> None:
+    """Text that is not valid JSON raises AlarmParseError."""
+    # Arrange
+    raw = "not json"
+
+    # Act
+    with pytest.raises(AlarmParseError) as excinfo:
+        parse_alarm_message(raw)
+
+    # Assert
+    assert raw not in str(excinfo.value)
