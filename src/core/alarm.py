@@ -71,13 +71,16 @@ def parse_alarm_message(raw: str) -> Alarm:
         The parsed alarm.
 
     Raises:
-        AlarmParseError: If raw is not valid JSON or a required field is missing,
-        or a state value is not documented.
+        AlarmParseError: If raw is not valid JSON or not a JSON object
+        a required field is missing, or a state value is not documented.
     """
     try:
         data = json.loads(raw)
     except json.JSONDecodeError as exc:
         raise AlarmParseError("alarm message is not valid JSON") from exc
+
+    if not isinstance(data, dict):
+        raise AlarmParseError("alarm message must be a JSON object")
 
     missing = [field for field in _REQUIRED_FIELDS if field not in data]
     if missing:
