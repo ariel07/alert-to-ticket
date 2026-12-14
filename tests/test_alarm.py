@@ -1,5 +1,6 @@
 """Tests for CloudWatch alarm message parsing."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -39,3 +40,23 @@ def test_parse_rejects_invalid_json() -> None:
 
     # Assert
     assert raw not in str(excinfo.value)
+
+
+def test_parse_reports_all_missing_fields() -> None:
+    """Every missing required field is named in the error."""
+    # Arrange
+    fixture = FIXTURES / "metric_alarm_alarm.json"
+    data = json.loads(fixture.read_text(encoding="utf-8"))
+    del data["AlarmName"]
+    del data["NewStateReason"]
+    raw = json.dumps(data)
+
+    # Act
+    with pytest.raises(AlarmParseError) as excinfo:
+        parse_alarm_message(raw)
+
+    # Assert
+    message = str(excinfo.value)
+    assert "AlarmName" in message
+    assert "NewStateReason" in message
+    assert "AlarmArn" not in message
