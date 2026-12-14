@@ -11,10 +11,15 @@ FIXTURES = Path(__file__).resolve().parent.parent / "scripts" / "fixtures"
 ALARM_ARN = "arn:aws:cloudwatch:us-east-1:123456789012:alarm:demo-api-errors"
 
 
+def load_fixture_text() -> str:
+    """Return the text of the valid metric alarm fixture."""
+    return (FIXTURES / "metric_alarm_alarm.json").read_text(encoding="utf-8")
+
+
 def test_parse_valid_metric_alarm() -> None:
     """A valid metric alarm message is parsed into an Alarm."""
     # Arrange
-    raw = (FIXTURES / "metric_alarm_alarm.json").read_text(encoding="utf-8")
+    raw = load_fixture_text()
 
     # Act
     alarm = parse_alarm_message(raw)
@@ -45,8 +50,7 @@ def test_parse_rejects_invalid_json() -> None:
 def test_parse_reports_all_missing_fields() -> None:
     """Every missing required field is named in the error."""
     # Arrange
-    fixture = FIXTURES / "metric_alarm_alarm.json"
-    data = json.loads(fixture.read_text(encoding="utf-8"))
+    data = json.loads(load_fixture_text())
     del data["AlarmName"]
     del data["NewStateReason"]
     raw = json.dumps(data)
