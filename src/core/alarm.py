@@ -42,6 +42,25 @@ class Alarm:
     description: str | None
 
 
+def _parse_state(value: str, field: str) -> AlarmState:
+    """Convert a raw state value to an AlarmState.
+
+    Args:
+        value: The raw string value from the alarm message.
+        field: The message field the value came from, used in the error.
+
+    Returns:
+        The matching AlarmState.
+
+    Raises:
+        AlarmParseError: If value is not a documented alarm state.
+    """
+    try:
+        return AlarmState(value)
+    except ValueError as exc:
+        raise AlarmParseError(f"{field} is not a documented alarm state") from exc
+
+
 def parse_alarm_message(raw: str) -> Alarm:
     """Parse the JSON text of a CloudWatch metric alarm message.
 
@@ -52,7 +71,8 @@ def parse_alarm_message(raw: str) -> Alarm:
         The parsed alarm.
 
     Raises:
-        AlarmParseError: If raw is not valid JSON or a required field is missing.
+        AlarmParseError: If raw is not valid JSON or a required field is missing,
+        or a state value is not documented.
     """
     try:
         data = json.loads(raw)
@@ -68,8 +88,8 @@ def parse_alarm_message(raw: str) -> Alarm:
     return Alarm(
         name=data["AlarmName"],
         arn=data["AlarmArn"],
-        state=AlarmState(data["NewStateValue"]),
-        previous_state=AlarmState(data["OldStateValue"]),
+        state=_parse_state(data["NewStateValue"], "NewStateValue"),
+        previous_state=_parse_state(data["OldStateValue"], "OldStateValue"),
         reason=data["NewStateReason"],
         state_change_time=data["StateChangeTime"],
         account_id=data["AWSAccountId"],

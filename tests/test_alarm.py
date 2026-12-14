@@ -64,3 +64,21 @@ def test_parse_reports_all_missing_fields() -> None:
     assert "AlarmName" in message
     assert "NewStateReason" in message
     assert "AlarmArn" not in message
+
+
+@pytest.mark.parametrize("field", ["NewStateValue", "OldStateValue"])
+def test_parse_rejects_unknown_state(field: str) -> None:
+    """A state value outside the documented states is rejected."""
+    # Arrange
+    data = json.loads(load_fixture_text())
+    data[field] = "BROKEN"
+    raw = json.dumps(data)
+
+    # Act
+    with pytest.raises(AlarmParseError) as excinfo:
+        parse_alarm_message(raw)
+
+    # Assert
+    message = str(excinfo.value)
+    assert field in message
+    assert "BROKEN" not in message
