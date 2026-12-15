@@ -23,3 +23,15 @@ def test_extract_single_message() -> None:
 
     # Assert
     assert messages == ["first message"]
+
+
+def test_extract_multiple_messages_in_order() -> None:
+    """A valid event with several records yields every message, in order."""
+    # Arrange
+    event = build_event("first message", "second message")
+
+    # Act
+    messages = extract_alarm_messages(event)
+
+    # Assert
+    assert messages == ["first message", "second message"]
