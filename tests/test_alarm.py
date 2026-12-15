@@ -194,3 +194,21 @@ def test_parse_rejects_composite_alarm() -> None:
 
     # Assert
     assert "composite alarms are not supported" in str(excinfo.value)
+
+
+def test_parse_rejects_log_alarm() -> None:
+    """A log alarm message is rejected as unsupported."""
+    # Arrange
+    data = json.loads(load_fixture_text())
+    del data["Trigger"]
+    data["LogGroups"] = ["demo-log-group"]
+    data["QueryString"] = "fields @message"
+    data["AggregationExpression"] = "count(*)"
+    data["QueryExecutionId"] = "demo-query-id"
+
+    # Act
+    with pytest.raises(AlarmParseError) as excinfo:
+        parse_alarm_message(json.dumps(data))
+
+    # Assert
+    assert "log alarms are not supported" in str(excinfo.value)

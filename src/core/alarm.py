@@ -149,6 +149,9 @@ def parse_alarm_message(raw: str) -> Alarm:
     if "AlarmRule" in data:
         raise AlarmParseError("composite alarms are not supported")
 
+    if "QueryString" in data:
+        raise AlarmParseError("log alarms are not supported")
+
     missing = [field for field in _REQUIRED_FIELDS if field not in data]
     if missing:
         raise AlarmParseError(
