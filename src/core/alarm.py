@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import dataclass
+from datetime import datetime
 from enum import StrEnum
 
 
@@ -101,6 +102,27 @@ def _get_optional_text(data: dict[str, object], field: str) -> str | None:
     return value
 
 
+def _get_timestamp(data: dict[str, object], field: str) -> str:
+    """Return a required message field, which must be an ISO 8601 timestamp.
+
+    Args:
+        data: The decoded alarm message.
+        field: The name of the field to read.
+
+    Returns:
+        The value of the field, unchanged.
+
+    Raises:
+        AlarmParseError: If the value is not a string or not a valid timestamp.
+    """
+    value = _get_text(data, field)
+    try:
+        datetime.fromisoformat(value)
+    except ValueError as exc:
+        raise AlarmParseError(f"{field} must be a valid timestamp") from exc
+    return value
+
+
 def parse_alarm_message(raw: str) -> Alarm:
     """Parse the JSON text of a CloudWatch metric alarm message.
 
@@ -111,9 +133,10 @@ def parse_alarm_message(raw: str) -> Alarm:
         The parsed alarm.
 
     Raises:
-        AlarmParseError: If raw is not valid JSON or not a JSON object
-        a required field is missing, or not a string, an optional field is
-        not a string or a state value is not documented.
+        AlarmParseError: If raw is not valid JSON or not a JSON object,
+            a required field is missing or not a string, an optional field is
+            not a string, or a state value is not documented, or StateChangeTime
+            is not a valid timestamp.
     """
     try:
         data = json.loads(raw)
@@ -135,7 +158,7 @@ def parse_alarm_message(raw: str) -> Alarm:
         state=_parse_state(data["NewStateValue"], "NewStateValue"),
         previous_state=_parse_state(data["OldStateValue"], "OldStateValue"),
         reason=_get_text(data, "NewStateReason"),
-        state_change_time=_get_text(data, "StateChangeTime"),
+        state_change_time=_get_timestamp(data, "StateChangeTime"),
         account_id=_get_text(data, "AWSAccountId"),
         description=_get_optional_text(data, "AlarmDescription"),
     )

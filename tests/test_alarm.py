@@ -161,3 +161,20 @@ def test_parse_accepts_missing_description() -> None:
 
     # Assert
     assert alarm.description is None
+
+
+@pytest.mark.parametrize("bad_value", ["not-a-time", ""])
+def test_parse_rejects_invalid_state_change_time(bad_value: str) -> None:
+    """A StateChangeTime that is not a valid timestamp is rejected."""
+    # Arrange
+    field = "StateChangeTime"
+    data = json.loads(load_fixture_text())
+    assert field in data
+    data[field] = bad_value
+
+    # Act
+    with pytest.raises(AlarmParseError) as excinfo:
+        parse_alarm_message(json.dumps(data))
+
+    # Assert
+    assert f"{field} must be a valid timestamp" in str(excinfo.value)
