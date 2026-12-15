@@ -178,3 +178,19 @@ def test_parse_rejects_invalid_state_change_time(bad_value: str) -> None:
 
     # Assert
     assert f"{field} must be a valid timestamp" in str(excinfo.value)
+
+
+def test_parse_rejects_composite_alarm() -> None:
+    """A composite alarm message is rejected as unsupported."""
+    # Arrange
+    data = json.loads(load_fixture_text())
+    del data["Trigger"]
+    data["AlarmRule"] = "ALARM(demo-api-errors)"
+    data["TriggeringChildren"] = []
+
+    # Act
+    with pytest.raises(AlarmParseError) as excinfo:
+        parse_alarm_message(json.dumps(data))
+
+    # Assert
+    assert "composite alarms are not supported" in str(excinfo.value)

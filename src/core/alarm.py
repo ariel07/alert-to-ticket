@@ -133,10 +133,10 @@ def parse_alarm_message(raw: str) -> Alarm:
         The parsed alarm.
 
     Raises:
-        AlarmParseError: If raw is not valid JSON or not a JSON object,
-            a required field is missing or not a string, an optional field is
-            not a string, or a state value is not documented, or StateChangeTime
-            is not a valid timestamp.
+        AlarmParseError: If raw is not valid JSON or not a JSON object, the
+            alarm shape is not supported, a required field is missing or not
+            a string, an optional field is not a string, a state value is
+            not documented, or StateChangeTime is not a valid timestamp.
     """
     try:
         data = json.loads(raw)
@@ -145,6 +145,9 @@ def parse_alarm_message(raw: str) -> Alarm:
 
     if not isinstance(data, dict):
         raise AlarmParseError("alarm message must be a JSON object")
+
+    if "AlarmRule" in data:
+        raise AlarmParseError("composite alarms are not supported")
 
     missing = [field for field in _REQUIRED_FIELDS if field not in data]
     if missing:
