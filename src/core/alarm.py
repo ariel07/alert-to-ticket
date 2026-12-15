@@ -20,6 +20,12 @@ _REQUIRED_FIELDS = (
     "AWSAccountId",
 )
 
+_UNSUPPORTED_SHAPES = (
+    ("AlarmRule", "composite alarms are not supported"),
+    ("QueryString", "log alarms are not supported"),
+    ("AlarmContributorId", "contributor alarms are not supported"),
+)
+
 
 class AlarmState(StrEnum):
     """Documented CloudWatch alarm state values."""
@@ -146,14 +152,9 @@ def parse_alarm_message(raw: str) -> Alarm:
     if not isinstance(data, dict):
         raise AlarmParseError("alarm message must be a JSON object")
 
-    if "AlarmRule" in data:
-        raise AlarmParseError("composite alarms are not supported")
-
-    if "QueryString" in data:
-        raise AlarmParseError("log alarms are not supported")
-
-    if "AlarmContributorId" in data:
-        raise AlarmParseError("contributor alarms are not supported")
+    for marker, message in _UNSUPPORTED_SHAPES:
+        if marker in data:
+            raise AlarmParseError(message)
 
     missing = [field for field in _REQUIRED_FIELDS if field not in data]
     if missing:
