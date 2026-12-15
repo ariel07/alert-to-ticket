@@ -87,7 +87,33 @@ def test_parse_rejects_unknown_state(field: str) -> None:
 @pytest.mark.parametrize("raw", ["5", "null", "[]", '"text"'])
 def test_parse_rejects_non_object_json(raw: str) -> None:
     """A message that is a valid JSON but not an object is rejected."""
+    # Act
     with pytest.raises(AlarmParseError) as excinfo:
         parse_alarm_message(raw)
-
+    # Assert
     assert "must be a JSON object" in str(excinfo.value)
+
+
+@pytest.mark.parametrize("bad_value", [None, 123])
+@pytest.mark.parametrize(
+    "field",
+    [
+        "AlarmName",
+        "AlarmArn",
+        "NewStateReason",
+        "StateChangeTime",
+        "AWSAccountId",
+    ],
+)
+def test_parse_rejects_non_string_field(field: str, bad_value: object) -> None:
+    """A required text field that is not a string is rejected."""
+    # Arrange
+    data = json.loads(load_fixture_text())
+    assert field in data
+    data[field] = bad_value
+    # Act
+    with pytest.raises(AlarmParseError) as excinfo:
+        parse_alarm_message(json.dumps(data))
+
+    # Assert
+    assert f"{field} must be a string" in str(excinfo.value)

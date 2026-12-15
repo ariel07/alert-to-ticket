@@ -61,6 +61,25 @@ def _parse_state(value: str, field: str) -> AlarmState:
         raise AlarmParseError(f"{field} is not a documented alarm state") from exc
 
 
+def _get_text(data: dict[str, object], field: str) -> str:
+    """Return a required message field which must be a string.
+
+    Args:
+        data: The decoded alarm message.
+        field: The name of the filed to read.
+
+    Returns:
+        The value of the field.
+
+    Raises:
+        AlarmParseError: If the value is not a string.
+    """
+    value = data[field]
+    if not isinstance(value, str):
+        raise AlarmParseError(f"{field} must be a string")
+    return value
+
+
 def parse_alarm_message(raw: str) -> Alarm:
     """Parse the JSON text of a CloudWatch metric alarm message.
 
@@ -72,7 +91,8 @@ def parse_alarm_message(raw: str) -> Alarm:
 
     Raises:
         AlarmParseError: If raw is not valid JSON or not a JSON object
-        a required field is missing, or a state value is not documented.
+        a required field is missing, or not a string or a state value is
+        not documented.
     """
     try:
         data = json.loads(raw)
@@ -89,12 +109,12 @@ def parse_alarm_message(raw: str) -> Alarm:
         )
 
     return Alarm(
-        name=data["AlarmName"],
-        arn=data["AlarmArn"],
+        name=_get_text(data, "AlarmName"),
+        arn=_get_text(data, "AlarmArn"),
         state=_parse_state(data["NewStateValue"], "NewStateValue"),
         previous_state=_parse_state(data["OldStateValue"], "OldStateValue"),
-        reason=data["NewStateReason"],
-        state_change_time=data["StateChangeTime"],
-        account_id=data["AWSAccountId"],
+        reason=_get_text(data, "NewStateReason"),
+        state_change_time=_get_text(data, "StateChangeTime"),
+        account_id=_get_text(data, "AWSAccountId"),
         description=data.get("AlarmDescription"),
     )
