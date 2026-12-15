@@ -51,3 +51,17 @@ def test_extract_rejects_missing_or_empty_records(event: dict[str, object]) -> N
 
     # Assert
     assert "event must contain at least one record" in str(excinfo.value)
+
+
+@pytest.mark.parametrize("records", ["abc", 5, {"key": "value"}])
+def test_extract_rejects_non_list_records(records: object) -> None:
+    """A records value that is not a list is rejected."""
+    # Arrange
+    event = {"Records": records}
+
+    # Act
+    with pytest.raises(AlarmParseError) as excinfo:
+        extract_alarm_messages(event)
+
+    # Assert
+    assert "Records must be a list" in str(excinfo.value)
