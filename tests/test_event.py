@@ -1,5 +1,8 @@
 """Tests for extracting alarm messages from an SNS event."""
 
+import pytest
+
+from src.core.alarm import AlarmParseError
 from src.core.event import extract_alarm_messages
 
 
@@ -35,3 +38,16 @@ def test_extract_multiple_messages_in_order() -> None:
 
     # Assert
     assert messages == ["first message", "second message"]
+
+
+@pytest.mark.parametrize("event", [{}, {"Records": []}])
+def test_extract_rejects_missing_or_empty_records(event: dict[str, object]) -> None:
+    """An event with no Records, or an empty Records list, is rejected."""
+    # Arrange: the event is supplied by the parameterize
+
+    # Act
+    with pytest.raises(AlarmParseError) as excinfo:
+        extract_alarm_messages(event)
+
+    # Assert
+    assert "event must contain at least one record" in str(excinfo.value)
