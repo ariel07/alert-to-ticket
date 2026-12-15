@@ -212,3 +212,18 @@ def test_parse_rejects_log_alarm() -> None:
 
     # Assert
     assert "log alarms are not supported" in str(excinfo.value)
+
+
+def test_parse_rejects_contributor_alarm() -> None:
+    """A contributor alarm message is rejected as unsupported."""
+    # Arrange
+    data = json.loads(load_fixture_text())
+    data["AlarmContributorId"] = "demo-contributor-id"
+    data["AlarmContributorAttributes"] = {"demo-key": "demo-value"}
+
+    # Act
+    with pytest.raises(AlarmParseError) as excinfo:
+        parse_alarm_message(json.dumps(data))
+
+    # Assert
+    assert "contributor alarms are not supported" in str(excinfo.value)
