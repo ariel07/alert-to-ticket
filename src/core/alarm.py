@@ -80,6 +80,27 @@ def _get_text(data: dict[str, object], field: str) -> str:
     return value
 
 
+def _get_optional_text(data: dict[str, object], field: str) -> str | None:
+    """Return an optional message field, which must be a string if present.
+
+    Args:
+        data: The decoded alarm message.
+        field: The name of the field to read.
+
+    Returns:
+        The value of the field, of None if it is absent or null.
+
+    Raises:
+        AlarmParseError: If the value is present but not a string.
+    """
+    value = data.get(field)
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise AlarmParseError(f"{field} must be a string")
+    return value
+
+
 def parse_alarm_message(raw: str) -> Alarm:
     """Parse the JSON text of a CloudWatch metric alarm message.
 
@@ -91,8 +112,8 @@ def parse_alarm_message(raw: str) -> Alarm:
 
     Raises:
         AlarmParseError: If raw is not valid JSON or not a JSON object
-        a required field is missing, or not a string or a state value is
-        not documented.
+        a required field is missing, or not a string, an optional field is
+        not a string or a state value is not documented.
     """
     try:
         data = json.loads(raw)
@@ -116,5 +137,5 @@ def parse_alarm_message(raw: str) -> Alarm:
         reason=_get_text(data, "NewStateReason"),
         state_change_time=_get_text(data, "StateChangeTime"),
         account_id=_get_text(data, "AWSAccountId"),
-        description=data.get("AlarmDescription"),
+        description=_get_optional_text(data, "AlarmDescription"),
     )

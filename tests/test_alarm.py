@@ -117,3 +117,47 @@ def test_parse_rejects_non_string_field(field: str, bad_value: object) -> None:
 
     # Assert
     assert f"{field} must be a string" in str(excinfo.value)
+
+
+@pytest.mark.parametrize("bad_value", [123, ["text"]])
+def test_parse_rejects_non_string_description(bad_value: object) -> None:
+    """An optional description that is present but not a string is rejected."""
+    # Arrange
+    data = json.loads(load_fixture_text())
+    assert "AlarmDescription" in data
+    data["AlarmDescription"] = bad_value
+
+    # Act
+    with pytest.raises(AlarmParseError) as excinfo:
+        parse_alarm_message(json.dumps(data))
+
+    # Assert
+    assert "AlarmDescription must be a string" in str(excinfo.value)
+
+
+def test_parse_accepts_null_description() -> None:
+    """A null description is accepted and stored as None."""
+    # Arrange
+    field = "AlarmDescription"
+    data = json.loads(load_fixture_text())
+    assert field in data
+    data[field] = None
+
+    # Act
+    alarm = parse_alarm_message(json.dumps(data))
+
+    # Assert
+    assert alarm.description is None
+
+
+def test_parse_accepts_missing_description() -> None:
+    """A message without description is accepted and stored as None."""
+    # Arrange
+    data = json.loads(load_fixture_text())
+    del data["AlarmDescription"]
+
+    # Act
+    alarm = parse_alarm_message(json.dumps(data))
+
+    # Assert
+    assert alarm.description is None
