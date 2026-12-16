@@ -150,3 +150,17 @@ def test_build_description_skips_a_missing_alarm_description(value: str | None) 
 
     # Assert
     assert len(description["content"]) == 4
+
+
+def test_build_description_keeps_markup_as_plain_text() -> None:
+    """Markup-like text in the alarm description is passed through unchanged."""
+    # Arrange
+    markup = "<b>bold</b> {code} *star* [link|http://example.invalid]"
+    alarm = replace(make_alarm(), description=markup)
+
+    # Act
+    description = build_description(alarm)
+
+    # Assert
+    text_node = description["content"][4]["content"][0]
+    assert text_node["text"] == f"Alarm description: {markup}"
