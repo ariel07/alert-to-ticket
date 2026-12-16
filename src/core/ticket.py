@@ -32,4 +32,13 @@ def build_description(alarm: Alarm) -> dict[str, Any]:
     Returns:
         An Atlassian Document Format document.
     """
-    return {"version": 1, "type": "doc", "content": []}
+    return {
+        "version": 1,
+        "type": "doc",
+        "content": [
+            {
+                "type": "paragraph",
+                "content": [{"type": "text", "text": f"Reason: {alarm.reason}"}],
+            }
+        ],
+    }

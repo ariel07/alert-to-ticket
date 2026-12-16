@@ -54,3 +54,18 @@ def test_build_description_is_an_adf_document() -> None:
     # Assert
     assert description["version"] == 1
     assert description["type"] == "doc"
+
+
+def test_build_description_starts_with_the_reason() -> None:
+    """The first paragraph states why the alarm changed state."""
+    # Arrange
+    alarm = make_alarm()
+
+    # Act
+    description = build_description(alarm)
+
+    # Assert
+    assert description["content"][0] == {
+        "type": "paragraph",
+        "content": [{"type": "text", "text": "Reason: Threshold Crossed"}],
+    }
