@@ -65,3 +65,26 @@ def test_extract_rejects_non_list_records(records: object) -> None:
 
     # Assert
     assert "Records must be a list" in str(excinfo.value)
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        "text",
+        {},
+        {"Sns": "text"},
+        {"Sns": {}},
+        {"Sns": {"Message": 123}},
+    ],
+)
+def test_extract_rejects_invalid_record(record: object) -> None:
+    """A record without a string Sns.Message is rejected."""
+    # Arrange
+    event = {"Records": [record]}
+
+    # Act
+    with pytest.raises(AlarmParseError) as excinfo:
+        extract_alarm_messages(event)
+
+    # Assert
+    assert "each record must contain an Sns.Message string" in str(excinfo.value)
