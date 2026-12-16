@@ -1,5 +1,7 @@
 """Tests for building Jira ticket content from an alarm."""
 
+from dataclasses import replace
+
 from src.core.alarm import Alarm, AlarmState
 from src.core.ticket import build_description, build_summary
 
@@ -115,4 +117,21 @@ def test_build_description_includes_the_account_id() -> None:
     assert description["content"][3] == {
         "type": "paragraph",
         "content": [{"type": "text", "text": f"AWS account: {alarm.account_id}"}],
+    }
+
+
+def test_build_description_includes_the_alarm_description() -> None:
+    """The fifth paragraph shows the alarm's own description when it has one."""
+    # Arrange
+    alarm = replace(make_alarm(), description="Errors on the demo API")
+
+    # Act
+    description = build_description(alarm)
+
+    # Assert
+    assert description["content"][4] == {
+        "type": "paragraph",
+        "content": [
+            {"type": "text", "text": "Alarm description: Errors on the demo API"}
+        ],
     }

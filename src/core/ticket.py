@@ -44,13 +44,12 @@ def build_description(alarm: Alarm) -> dict[str, Any]:
     Returns:
         An Atlassian Document Format document.
     """
-    return {
-        "version": 1,
-        "type": "doc",
-        "content": [
-            _paragraph(f"Reason: {alarm.reason}"),
-            _paragraph(f"State changed at: {alarm.state_change_time}"),
-            _paragraph(f"Alarm ARN: {alarm.arn}"),
-            _paragraph(f"AWS account: {alarm.account_id}"),
-        ],
-    }
+    paragraphs = [
+        _paragraph(f"Reason: {alarm.reason}"),
+        _paragraph(f"State changed at: {alarm.state_change_time}"),
+        _paragraph(f"Alarm ARN: {alarm.arn}"),
+        _paragraph(f"AWS account: {alarm.account_id}"),
+    ]
+    if alarm.description:
+        paragraphs.append(_paragraph(f"Alarm description: {alarm.description}"))
+    return {"version": 1, "type": "doc", "content": paragraphs}
