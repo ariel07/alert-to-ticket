@@ -50,5 +50,6 @@ def build_description(alarm: Alarm) -> dict[str, Any]:
         "content": [
             _paragraph(f"Reason: {alarm.reason}"),
             _paragraph(f"State changed at: {alarm.state_change_time}"),
+            _paragraph(f"Alarm ARN: {alarm.arn}"),
         ],
     }

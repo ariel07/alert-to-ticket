@@ -86,3 +86,18 @@ def test_build_description_includes_the_state_change_time() -> None:
             {"type": "text", "text": "State changed at: 2026-12-13T05:30:00.000+0000"}
         ],
     }
+
+
+def test_build_description_includes_the_alarm_arn() -> None:
+    """The third paragraph states the ARN that identifies the alarm."""
+    # Arrange
+    alarm = make_alarm()
+
+    # Act
+    description = build_description(alarm)
+
+    # Assert
+    assert description["content"][2] == {
+        "type": "paragraph",
+        "content": [{"type": "text", "text": f"Alarm ARN: {alarm.arn}"}],
+    }
