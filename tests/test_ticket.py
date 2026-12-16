@@ -28,3 +28,16 @@ def test_build_summary_for_alarm() -> None:
 
     # Assert
     assert summary == "[ALARM] demo-api-errors"
+
+
+def test_build_summary_truncate_long_names() -> None:
+    """A summary longer than the limit is cut and ends with an ellipsis."""
+    # Arrange
+    alarm = make_alarm("a" * 300)
+
+    # Act
+    summary = build_summary(alarm)
+
+    # Assert
+    assert len(summary) == 250
+    assert summary.endswith("...")
