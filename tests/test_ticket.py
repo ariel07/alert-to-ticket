@@ -101,3 +101,18 @@ def test_build_description_includes_the_alarm_arn() -> None:
         "type": "paragraph",
         "content": [{"type": "text", "text": f"Alarm ARN: {alarm.arn}"}],
     }
+
+
+def test_build_description_includes_the_account_id() -> None:
+    """The fourth paragraph states the AWS account of the alarm."""
+    # Arrange
+    alarm = make_alarm()
+
+    # Act
+    description = build_description(alarm)
+
+    # Assert
+    assert description["content"][3] == {
+        "type": "paragraph",
+        "content": [{"type": "text", "text": f"AWS account: {alarm.account_id}"}],
+    }
