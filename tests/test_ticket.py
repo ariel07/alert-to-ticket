@@ -191,3 +191,15 @@ def test_build_issue_payload_sets_project_and_issue_type() -> None:
     # Assert
     assert payload["fields"]["project"] == {"key": "IT"}
     assert payload["fields"]["issuetype"] == {"id": "10003"}
+
+
+def test_build_issue_payload_includes_the_summary() -> None:
+    """The payload carries the summary built from the alarm."""
+    # Arrange
+    alarm = make_alarm()
+
+    # Act
+    payload = build_issue_payload(alarm, project_key="IT", issue_type_id="10003")
+
+    # Assert
+    assert payload["fields"]["summary"] == "[ALARM] demo-api-errors"

@@ -72,5 +72,6 @@ def build_issue_payload(
         "fields": {
             "project": {"key": project_key},
             "issuetype": {"id": issue_type_id},
+            "summary": build_summary(alarm),
         }
     }
