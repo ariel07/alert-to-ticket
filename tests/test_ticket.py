@@ -203,3 +203,15 @@ def test_build_issue_payload_includes_the_summary() -> None:
 
     # Assert
     assert payload["fields"]["summary"] == "[ALARM] demo-api-errors"
+
+
+def test_build_issue_payload_includes_the_description() -> None:
+    """The payload carries the ADF description built from the alarm."""
+    # Arrange
+    alarm = make_alarm()
+
+    # Act
+    payload = build_issue_payload(alarm, project_key="IT", issue_type_id="10003")
+
+    # Assert
+    assert payload["fields"]["description"] == build_description(alarm)
