@@ -69,3 +69,20 @@ def test_build_description_starts_with_the_reason() -> None:
         "type": "paragraph",
         "content": [{"type": "text", "text": "Reason: Threshold Crossed"}],
     }
+
+
+def test_build_description_includes_the_state_change_time() -> None:
+    """The second paragraph states when the alarm changed state."""
+    # Arrange
+    alarm = make_alarm()
+
+    # Act
+    description = build_description(alarm)
+
+    # Assert
+    assert description["content"][1] == {
+        "type": "paragraph",
+        "content": [
+            {"type": "text", "text": "State changed at: 2026-12-13T05:30:00.000+0000"}
+        ],
+    }

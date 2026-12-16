@@ -39,6 +39,15 @@ def build_description(alarm: Alarm) -> dict[str, Any]:
             {
                 "type": "paragraph",
                 "content": [{"type": "text", "text": f"Reason: {alarm.reason}"}],
-            }
+            },
+            {
+                "type": "paragraph",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": f"State changed at: {alarm.state_change_time}",
+                    }
+                ],
+            },
         ],
     }
