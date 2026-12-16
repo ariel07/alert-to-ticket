@@ -23,6 +23,18 @@ def build_summary(alarm: Alarm) -> str:
     return summary
 
 
+def _paragraph(text: str) -> dict[str, Any]:
+    """Build an ADF paragraph holding one plain text node.
+
+    Args:
+        text: The paragraph text. It is plain text, never markup.
+
+    Returns:
+        An ADF paragraph node.
+    """
+    return {"type": "paragraph", "content": [{"type": "text", "text": text}]}
+
+
 def build_description(alarm: Alarm) -> dict[str, Any]:
     """Build the ticket description as an ADF document.
 
@@ -36,18 +48,7 @@ def build_description(alarm: Alarm) -> dict[str, Any]:
         "version": 1,
         "type": "doc",
         "content": [
-            {
-                "type": "paragraph",
-                "content": [{"type": "text", "text": f"Reason: {alarm.reason}"}],
-            },
-            {
-                "type": "paragraph",
-                "content": [
-                    {
-                        "type": "text",
-                        "text": f"State changed at: {alarm.state_change_time}",
-                    }
-                ],
-            },
+            _paragraph(f"Reason: {alarm.reason}"),
+            _paragraph(f"State changed at: {alarm.state_change_time}"),
         ],
     }
