@@ -164,3 +164,17 @@ def test_build_description_keeps_markup_as_plain_text() -> None:
     # Assert
     text_node = description["content"][4]["content"][0]
     assert text_node["text"] == f"Alarm description: {markup}"
+
+
+def test_build_summary_truncates_non_ascii_names_cleanly() -> None:
+    """A long non-ASCII name is cut on character boundaries."""
+    # Arrange
+    alarm = make_alarm("é" * 300)
+
+    # Act
+    summary = build_summary(alarm)
+
+    # Assert
+    assert len(summary) == 250
+    assert summary.endswith("...")
+    assert summary.encode("utf-8").decode("utf-8") == summary
