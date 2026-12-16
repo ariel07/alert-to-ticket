@@ -5,7 +5,7 @@ from dataclasses import replace
 import pytest
 
 from src.core.alarm import Alarm, AlarmState
-from src.core.ticket import build_description, build_summary
+from src.core.ticket import build_description, build_issue_payload, build_summary
 
 
 def make_alarm(name: str = "demo-api-errors") -> Alarm:
@@ -178,3 +178,16 @@ def test_build_summary_truncates_non_ascii_names_cleanly() -> None:
     assert len(summary) == 250
     assert summary.endswith("...")
     assert summary.encode("utf-8").decode("utf-8") == summary
+
+
+def test_build_issue_payload_sets_project_and_issue_type() -> None:
+    """The payload names the project by key and the issue type by id."""
+    # Arrange
+    alarm = make_alarm()
+
+    # Act
+    payload = build_issue_payload(alarm, project_key="IT", issue_type_id="10003")
+
+    # Assert
+    assert payload["fields"]["project"] == {"key": "IT"}
+    assert payload["fields"]["issuetype"] == {"id": "10003"}

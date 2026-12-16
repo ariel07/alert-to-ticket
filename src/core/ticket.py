@@ -53,3 +53,24 @@ def build_description(alarm: Alarm) -> dict[str, Any]:
     if alarm.description:
         paragraphs.append(_paragraph(f"Alarm description: {alarm.description}"))
     return {"version": 1, "type": "doc", "content": paragraphs}
+
+
+def build_issue_payload(
+    alarm: Alarm, *, project_key: str, issue_type_id: str
+) -> dict[str, Any]:
+    """Build the request body for creating a Jira issue.
+
+    Args:
+        alarm: The parsed alarm.
+        project_key: The key of the Jira project that recieves the issue.
+        issue_type_id: The ID of the Jira issue type to create.
+
+    Returns:
+        The JSON body for the create-issue request.
+    """
+    return {
+        "fields": {
+            "project": {"key": project_key},
+            "issuetype": {"id": issue_type_id},
+        }
+    }
