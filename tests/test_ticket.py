@@ -1,0 +1,30 @@
+"""Tests for building Jira ticket content from an alarm."""
+
+from src.core.alarm import Alarm, AlarmState
+from src.core.ticket import build_summary
+
+
+def make_alarm(name: str = "demo-api-errors") -> Alarm:
+    """Build a synthetic alarm for test."""
+    return Alarm(
+        name=name,
+        arn=f"arn:aws:cloudwatch:us-east-1:123456789012:alarm:{name}",
+        state=AlarmState.ALARM,
+        previous_state=AlarmState.OK,
+        reason="Threshold Crossed",
+        state_change_time="2026-12-13T05:30:00.000+0000",
+        account_id="123456789012",
+        description=None,
+    )
+
+
+def test_build_summary_for_alarm() -> None:
+    """The summary shows the state and the alarm name."""
+    # Arrange
+    alarm = make_alarm()
+
+    # Act
+    summary = build_summary(alarm)
+
+    # Assert
+    assert summary == "[ALARM] demo-api-errors"
