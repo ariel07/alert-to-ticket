@@ -1,7 +1,7 @@
 """Tests for building Jira ticket content from an alarm."""
 
 from src.core.alarm import Alarm, AlarmState
-from src.core.ticket import build_summary
+from src.core.ticket import build_description, build_summary
 
 
 def make_alarm(name: str = "demo-api-errors") -> Alarm:
@@ -41,3 +41,16 @@ def test_build_summary_truncate_long_names() -> None:
     # Assert
     assert len(summary) == 250
     assert summary.endswith("...")
+
+
+def test_build_description_is_an_adf_document() -> None:
+    """The description is an ADF document."""
+    # Arrange
+    alarm = make_alarm()
+
+    # Act
+    description = build_description(alarm)
+
+    # Assert
+    assert description["version"] == 1
+    assert description["type"] == "doc"

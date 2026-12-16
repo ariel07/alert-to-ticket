@@ -1,5 +1,7 @@
 """Building Jira ticket content from an alarm."""
 
+from typing import Any
+
 from src.core.alarm import Alarm
 
 SUMMARY_MAX_LENGTH = 250
@@ -19,3 +21,15 @@ def build_summary(alarm: Alarm) -> str:
     if len(summary) > SUMMARY_MAX_LENGTH:
         return summary[: SUMMARY_MAX_LENGTH - len(_ELLIPSIS)] + _ELLIPSIS
     return summary
+
+
+def build_description(alarm: Alarm) -> dict[str, Any]:
+    """Build the ticket description as an ADF document.
+
+    Args:
+        alarm: The parsed alarm._
+
+    Returns:
+        An Atlassian Document Format document.
+    """
+    return {"version": 1, "type": "doc", "content": []}
