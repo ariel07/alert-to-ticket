@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 
+import pytest
+
 from src.core.alarm import Alarm, AlarmState
 from src.core.ticket import build_description, build_summary
 
@@ -135,3 +137,16 @@ def test_build_description_includes_the_alarm_description() -> None:
             {"type": "text", "text": "Alarm description: Errors on the demo API"}
         ],
     }
+
+
+@pytest.mark.parametrize("value", [None, ""])
+def test_build_description_skips_a_missing_alarm_description(value: str | None) -> None:
+    """An absent or empty alarm descripton adds no paragraph."""
+    # Arrange
+    alarm = replace(make_alarm(), description=value)
+
+    # Act
+    description = build_description(alarm)
+
+    # Assert
+    assert len(description["content"]) == 4
