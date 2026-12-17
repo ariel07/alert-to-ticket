@@ -10,6 +10,7 @@ class Action(StrEnum):
 
     CREATE_TICKET = "create_ticket"
     ADD_COMMENT = "add_comment"
+    IGNORE = "ignore"
 
 
 def decide_action(state: AlarmState, *, has_open_ticket: bool) -> Action:
@@ -24,4 +25,6 @@ def decide_action(state: AlarmState, *, has_open_ticket: bool) -> Action:
     """
     if has_open_ticket:
         return Action.ADD_COMMENT
+    if state == AlarmState.OK:
+        return Action.IGNORE
     return Action.CREATE_TICKET

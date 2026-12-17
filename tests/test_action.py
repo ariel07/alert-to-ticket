@@ -26,3 +26,15 @@ def test_alarm_with_an_open_ticket_adds_a_comment() -> None:
 
     # Assert
     assert action == Action.ADD_COMMENT
+
+
+def test_recovery_without_an_open_ticket_is_ignored() -> None:
+    """An OK state with no open ticket needs no action."""
+    # Arrange
+    state = AlarmState.OK
+
+    # Act
+    action = decide_action(state, has_open_ticket=False)
+
+    # Assert
+    assert action == Action.IGNORE
