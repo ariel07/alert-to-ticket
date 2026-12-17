@@ -5,6 +5,7 @@ from dataclasses import replace
 import pytest
 
 from src.core.alarm import Alarm, AlarmState
+from src.core.dedupe import build_dedupe_label
 from src.core.ticket import build_description, build_issue_payload, build_summary
 
 
@@ -215,3 +216,15 @@ def test_build_issue_payload_includes_the_description() -> None:
 
     # Assert
     assert payload["fields"]["description"] == build_description(alarm)
+
+
+def test_build_issue_payload_includes_the_dedupe_label() -> None:
+    """The payload labels the issue with the alarm's dedupe label."""
+    # Arrange
+    alarm = make_alarm()
+
+    # Act
+    payload = build_issue_payload(alarm, project_key="IT", issue_type_id="10003")
+
+    # Assert
+    assert payload["fields"]["labels"] == [build_dedupe_label(alarm.arn)]

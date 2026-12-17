@@ -3,6 +3,7 @@
 from typing import Any
 
 from src.core.alarm import Alarm
+from src.core.dedupe import build_dedupe_label
 
 SUMMARY_MAX_LENGTH = 250
 _ELLIPSIS = "..."
@@ -74,5 +75,6 @@ def build_issue_payload(
             "issuetype": {"id": issue_type_id},
             "summary": build_summary(alarm),
             "description": build_description(alarm),
+            "labels": [build_dedupe_label(alarm.arn)],
         }
     }
