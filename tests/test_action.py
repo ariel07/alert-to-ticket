@@ -1,5 +1,7 @@
 """Tests for deciding what to do with an alarm state change."""
 
+import pytest
+
 from src.core.action import Action, decide_action
 from src.core.alarm import AlarmState
 
@@ -50,3 +52,22 @@ def test_insufficient_data_is_ignored() -> None:
 
     # Assert
     assert action == Action.IGNORE
+
+
+@pytest.mark.parametrize(
+    ("state", "expected"),
+    [
+        (AlarmState.OK, Action.ADD_COMMENT),
+        (AlarmState.INSUFFICIENT_DATA, Action.IGNORE),
+    ],
+)
+def test_decisions_with_an_open_ticket(state: AlarmState, expected: Action) -> None:
+    """With an open ticket, a recovery is commented and no data is ignored."""
+    # Arrange
+    has_open_ticket = True
+
+    # Act
+    action = decide_action(state, has_open_ticket=has_open_ticket)
+
+    # Assert
+    assert action == expected
