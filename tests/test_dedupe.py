@@ -17,3 +17,18 @@ def test_build_dedupe_label_has_a_safe_format() -> None:
     assert label.startswith("a2t-")
     assert len(label) == 68
     assert all(char in "0123456789abcdef" for char in label[4])
+
+
+def test_build_dedupe_label_identifies_one_alarm() -> None:
+    """The same ARN always gives the same label; another ARN gives another."""
+    # Arrange
+    other_arn = ARN.replace("demo-api-errors", "demo-api-latency")
+
+    # Act
+    first = build_dedupe_label(ARN)
+    second = build_dedupe_label(ARN)
+    other = build_dedupe_label(other_arn)
+
+    # Assert
+    assert first == second
+    assert first != other
