@@ -14,3 +14,15 @@ def test_alarm_without_an_open_ticket_creates_one() -> None:
 
     # Assert
     assert action == Action.CREATE_TICKET
+
+
+def test_alarm_with_an_open_ticket_adds_a_comment() -> None:
+    """A new ALARM with an open ticket comment on it instead."""
+    # Arrange
+    state = AlarmState.ALARM
+
+    # Act
+    action = decide_action(state, has_open_ticket=True)
+
+    # Assert
+    assert action == Action.ADD_COMMENT
