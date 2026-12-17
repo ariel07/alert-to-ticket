@@ -37,3 +37,20 @@ def test_load_config_rejects_missing_settings() -> None:
     # Act /Assert
     with pytest.raises(ConfigError):
         load_config(env)
+
+
+def test_load_config_names_the_missing_settings() -> None:
+    """The error message lists every missing setting by name."""
+    # Arrange
+    env = {
+        "JIRA_CLOUD_ID": "11111111-2222-3333-4444-555555555555",
+        "JIRA_ISSUE_TYPE_ID": "10003",
+        "JIRA_TOKEN_PARAMETER": "/alert-to-ticket/jira-token",
+    }
+
+    # Act
+    with pytest.raises(ConfigError) as excinfo:
+        load_config(env)
+
+    # Assert
+    assert str(excinfo.value) == "missing settings: JIRA_EMAIL, JIRA_PROJECT_KEY"

@@ -3,6 +3,14 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+_REQUIRED_SETTINGS = (
+    "JIRA_CLOUD_ID",
+    "JIRA_EMAIL",
+    "JIRA_PROJECT_KEY",
+    "JIRA_ISSUE_TYPE_ID",
+    "JIRA_TOKEN_PARAMETER",
+)
+
 
 class ConfigError(ValueError):
     """Raised when the configuration is missing or invalid."""
@@ -38,15 +46,15 @@ def load_config(env: Mapping[str, str]) -> Config:
         The validated configuration.
 
     Raises:
-        ConfigError: If a required setting is missing.
+        ConfigError: If one or more required settings are missing.
     """
-    try:
-        return Config(
-            cloud_id=env["JIRA_CLOUD_ID"],
-            email=env["JIRA_EMAIL"],
-            project_key=env["JIRA_PROJECT_KEY"],
-            issue_type_id=env["JIRA_ISSUE_TYPE_ID"],
-            token_parameter=env["JIRA_TOKEN_PARAMETER"],
-        )
-    except KeyError as exc:
-        raise ConfigError("a required settings is missing") from exc
+    missing = [name for name in _REQUIRED_SETTINGS if name not in env]
+    if missing:
+        raise ConfigError(f"missing settings: {', '.join(missing)}")
+    return Config(
+        cloud_id=env["JIRA_CLOUD_ID"],
+        email=env["JIRA_EMAIL"],
+        project_key=env["JIRA_PROJECT_KEY"],
+        issue_type_id=env["JIRA_ISSUE_TYPE_ID"],
+        token_parameter=env["JIRA_TOKEN_PARAMETER"],
+    )
