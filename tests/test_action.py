@@ -38,3 +38,15 @@ def test_recovery_without_an_open_ticket_is_ignored() -> None:
 
     # Assert
     assert action == Action.IGNORE
+
+
+def test_insufficient_data_is_ignored() -> None:
+    """An INSUFFICIENT_DATA state needs no action."""
+    # Arrange
+    state = AlarmState.INSUFFICIENT_DATA
+
+    # Act
+    action = decide_action(state, has_open_ticket=False)
+
+    # Assert
+    assert action == Action.IGNORE

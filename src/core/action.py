@@ -23,6 +23,8 @@ def decide_action(state: AlarmState, *, has_open_ticket: bool) -> Action:
     Returns:
         The action the handler should take.
     """
+    if state == AlarmState.INSUFFICIENT_DATA:
+        return Action.IGNORE
     if has_open_ticket:
         return Action.ADD_COMMENT
     if state == AlarmState.OK:
