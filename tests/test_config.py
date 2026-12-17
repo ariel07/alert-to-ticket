@@ -1,6 +1,8 @@
 """Tests for loading and validating the configuration."""
 
-from src.core.config import Config, load_config
+import pytest
+
+from src.core.config import Config, ConfigError, load_config
 
 
 def test_load_config_reads_all_settings() -> None:
@@ -25,3 +27,13 @@ def test_load_config_reads_all_settings() -> None:
         issue_type_id="10003",
         token_parameter="/alert-to-ticket/jira-token",  # noqa: S106
     )
+
+
+def test_load_config_rejects_missing_settings() -> None:
+    """An empty environment is rejected with a ConfigError."""
+    # Arrange
+    env: dict[str, str] = {}
+
+    # Act /Assert
+    with pytest.raises(ConfigError):
+        load_config(env)

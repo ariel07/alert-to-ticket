@@ -4,6 +4,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 
+class ConfigError(ValueError):
+    """Raised when the configuration is missing or invalid."""
+
+
 @dataclass(frozen=True, slots=True)
 class Config:
     """The settings the Lambda needs to create Jira tickets.
@@ -32,11 +36,17 @@ def load_config(env: Mapping[str, str]) -> Config:
 
     Returns:
         The validated configuration.
+
+    Raises:
+        ConfigError: If a required setting is missing.
     """
-    return Config(
-        cloud_id=env["JIRA_CLOUD_ID"],
-        email=env["JIRA_EMAIL"],
-        project_key=env["JIRA_PROJECT_KEY"],
-        issue_type_id=env["JIRA_ISSUE_TYPE_ID"],
-        token_parameter=env["JIRA_TOKEN_PARAMETER"],
-    )
+    try:
+        return Config(
+            cloud_id=env["JIRA_CLOUD_ID"],
+            email=env["JIRA_EMAIL"],
+            project_key=env["JIRA_PROJECT_KEY"],
+            issue_type_id=env["JIRA_ISSUE_TYPE_ID"],
+            token_parameter=env["JIRA_TOKEN_PARAMETER"],
+        )
+    except KeyError as exc:
+        raise ConfigError("a required settings is missing") from exc
