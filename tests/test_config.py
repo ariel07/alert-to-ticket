@@ -54,3 +54,23 @@ def test_load_config_names_the_missing_settings() -> None:
 
     # Assert
     assert str(excinfo.value) == "missing settings: JIRA_EMAIL, JIRA_PROJECT_KEY"
+
+
+@pytest.mark.parametrize("value", ["", "   "])
+def test_load_config_treats_blank_settings_as_missing(value: str) -> None:
+    """A setting that is empty or only spaces counts as missing."""
+    # Arrange
+    env = {
+        "JIRA_CLOUD_ID": "11111111-2222-3333-4444-555555555555",
+        "JIRA_EMAIL": value,
+        "JIRA_PROJECT_KEY": "IT",
+        "JIRA_ISSUE_TYPE_ID": "10003",
+        "JIRA_TOKEN_PARAMETER": "/alert-to-ticket/jira-token",
+    }
+
+    # Act
+    with pytest.raises(ConfigError) as excinfo:
+        load_config(env)
+
+    # Assert
+    assert str(excinfo.value) == "missing settings: JIRA_EMAIL"

@@ -46,9 +46,9 @@ def load_config(env: Mapping[str, str]) -> Config:
         The validated configuration.
 
     Raises:
-        ConfigError: If one or more required settings are missing.
+        ConfigError: If a required setting is missing or blank.
     """
-    missing = [name for name in _REQUIRED_SETTINGS if name not in env]
+    missing = [name for name in _REQUIRED_SETTINGS if not env.get(name, "").strip()]
     if missing:
         raise ConfigError(f"missing settings: {', '.join(missing)}")
     return Config(
