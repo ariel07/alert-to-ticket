@@ -1,0 +1,27 @@
+"""Tests for loading and validating the configuration."""
+
+from src.core.config import Config, load_config
+
+
+def test_load_config_reads_all_settings() -> None:
+    """All required settings are read from the environment mapping."""
+    # Arrange
+    env = {
+        "JIRA_CLOUD_ID": "11111111-2222-3333-4444-555555555555",
+        "JIRA_EMAIL": "demo@example.com",
+        "JIRA_PROJECT_KEY": "IT",
+        "JIRA_ISSUE_TYPE_ID": "10003",
+        "JIRA_TOKEN_PARAMETER": "/alert-to-ticket/jira-token",
+    }
+
+    # Act
+    config = load_config(env)
+
+    # Assert
+    assert config == Config(
+        cloud_id="11111111-2222-3333-4444-555555555555",
+        email="demo@example.com",
+        project_key="IT",
+        issue_type_id="10003",
+        token_parameter="/alert-to-ticket/jira-token",  # noqa: S106
+    )
