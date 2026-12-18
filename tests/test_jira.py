@@ -1,6 +1,8 @@
 """Tests for the Jira client."""
 
-from src.infrastructure.jira import api_url, auth_header
+from typing import Any
+
+from src.infrastructure.jira import HttpResponse, JiraClient, api_url, auth_header
 
 
 def test_api_url_points_at_the_jira_gateway() -> None:
@@ -29,3 +31,29 @@ def test_auth_header_is_basic_with_base64_email_and_token() -> None:
 
     # Assert
     assert header == "Basic ZGVtb0BleGFtcGxlLmNvbTpmYWtlLXRva2VuLTEyMw=="
+
+
+def test_create_issue_returns_the_new_ticket_key() -> None:
+    """A successful create reply gives back the ticket key."""
+
+    # Arrange
+    def fake_send(
+        method: str,
+        url: str,
+        headers: dict[str, str],
+        body: dict[str, Any] | None,
+    ) -> HttpResponse:
+        return HttpResponse(status=201, body='{"id": "10001", "key": "IT-1"}')
+
+    client = JiraClient(
+        cloud_id="11111111-2222-3333-4444-555555555555",
+        email="demo@example.com",
+        token="fake-token-123",  # noqa: S106
+        send=fake_send,
+    )
+
+    # Act
+    key = client.create_issue({"fields": {}})
+
+    # Assert
+    assert key == "IT-1"

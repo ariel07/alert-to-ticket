@@ -1,9 +1,29 @@
 """Client for the Jira Cloud REST API."""
 
 import base64
+import json
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
 
 _GATEWAY = "https://api.atlassian.com/ex/jira"
 _REST_PATH = "rest/api/3"
+
+
+@dataclass(frozen=True, slots=True)
+class HttpResponse:
+    """The parts of an HTTP reply the client uses.
+
+    # Attributes:
+        status: The HTTP status code.
+        body: The reply body as text.
+    """
+
+    status: int
+    body: str
+
+
+type Send = Callable[[str, str, dict[str, str], dict[str, Any] | None], HttpResponse]
 
 
 def api_url(cloud_id: str, path: str) -> str:
@@ -31,3 +51,39 @@ def auth_header(email: str, token: str) -> str:
     """
     credentials = f"{email}:{token}".encode()
     return "Basic " + base64.b64encode(credentials).decode("ascii")
+
+
+class JiraClient:
+    """Class the Jira Cloud REST API through injected transport."""
+
+    def __init__(self, *, cloud_id: str, email: str, token: str, send: Send) -> None:
+        """Store the site, the credentials and the transport.
+
+        Args:
+            cloud_id: The Jira site's cloud id.
+            email: The Atlassian account email.
+            token: The Jira API token.
+            send: The function that performs the HTTP request.
+        """
+        self._cloud_id = cloud_id
+        self._auth = auth_header(email, token)
+        self._send = send
+
+    def create_issue(self, payload: dict[str, Any]) -> str:
+        """Create a Jira issue.
+
+        Args:
+            payload: The create_issue request body.
+
+        Returns:
+            The new issue's key, such as `IT-1`.
+        """
+        headers = {
+            "Authorization": self._auth,
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = self._send(
+            "POST", api_url(self._cloud_id, "issue"), headers, payload
+        )
+        return str(json.loads(response.body)["key"])
