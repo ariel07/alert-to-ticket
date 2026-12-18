@@ -8,9 +8,20 @@ from src.infrastructure.jira import (
     HttpResponse,
     JiraClient,
     JiraError,
+    Send,
     api_url,
     auth_header,
 )
+
+
+def make_client(send: Send) -> JiraClient:
+    """Build a client for a fake demo site that uses the given transport."""
+    return JiraClient(
+        cloud_id="11111111-2222-3333-4444-555555555555",
+        email="demo@example.com",
+        token="fake-token-123",  # noqa: S106
+        send=send,
+    )
 
 
 def test_api_url_points_at_the_jira_gateway() -> None:
@@ -53,12 +64,7 @@ def test_create_issue_returns_the_new_ticket_key() -> None:
     ) -> HttpResponse:
         return HttpResponse(status=201, body='{"id": "10001", "key": "IT-1"}')
 
-    client = JiraClient(
-        cloud_id="11111111-2222-3333-4444-555555555555",
-        email="demo@example.com",
-        token="fake-token-123",  # noqa: S106
-        send=fake_send,
-    )
+    client = make_client(fake_send)
 
     # Act
     key = client.create_issue({"fields": {}})
@@ -81,12 +87,7 @@ def test_create_issue_posts_the_payload_to_the_issue_url() -> None:
         calls.append((method, url, headers, body))
         return HttpResponse(status=201, body='{"id": "10001", "key": "IT-1"}')
 
-    client = JiraClient(
-        cloud_id="11111111-2222-3333-4444-555555555555",
-        email="demo@example.com",
-        token="fake-token-123",  # noqa: S106
-        send=recording_send,
-    )
+    client = make_client(recording_send)
     payload: dict[str, Any] = {"fields": {"summary": "demo"}}
 
     # Act
@@ -116,12 +117,7 @@ def test_create_issue_raises_on_an_error_status() -> None:
     ) -> HttpResponse:
         return HttpResponse(status=400, body="{}")
 
-    client = JiraClient(
-        cloud_id="11111111-2222-3333-4444-555555555555",
-        email="demo@example.com",
-        token="fake-token-123",  # noqa: S106
-        send=fake_send,
-    )
+    client = make_client(fake_send)
 
     # Act / Assert
     with pytest.raises(JiraError):
