@@ -57,3 +57,40 @@ def test_create_issue_returns_the_new_ticket_key() -> None:
 
     # Assert
     assert key == "IT-1"
+
+
+def test_create_issue_posts_the_payload_to_the_issue_url() -> None:
+    """The client sends one POST to the issue URL with the basic auth."""
+    # Arrange
+    calls: list[tuple[str, str, dict[str, str], dict[str, Any] | None]] = []
+
+    def recording_send(
+        method: str,
+        url: str,
+        headers: dict[str, str],
+        body: dict[str, Any] | None,
+    ) -> HttpResponse:
+        calls.append((method, url, headers, body))
+        return HttpResponse(status=201, body='{"id": "10001", "key": "IT-1"}')
+
+    client = JiraClient(
+        cloud_id="11111111-2222-3333-4444-555555555555",
+        email="demo@example.com",
+        token="fake-token-123",  # noqa: S106
+        send=recording_send,
+    )
+    payload: dict[str, Any] = {"fields": {"summary": "demo"}}
+
+    # Act
+    client.create_issue(payload)
+
+    # Assert
+    assert len(calls) == 1
+    method, url, headers, body = calls[0]
+    assert method == "POST"
+    assert url == (
+        "https://api.atlassian.com/ex/jira/"
+        "11111111-2222-3333-4444-555555555555/rest/api/3/issue"
+    )
+    assert headers["Authorization"] == auth_header("demo@example.com", "fake-token-123")
+    assert body == payload
