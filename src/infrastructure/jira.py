@@ -10,6 +10,10 @@ _GATEWAY = "https://api.atlassian.com/ex/jira"
 _REST_PATH = "rest/api/3"
 
 
+class JiraError(Exception):
+    """Jira returned a reply the client cannot use."""
+
+
 @dataclass(frozen=True, slots=True)
 class HttpResponse:
     """The parts of an HTTP reply the client uses.
@@ -86,4 +90,6 @@ class JiraClient:
         response = self._send(
             "POST", api_url(self._cloud_id, "issue"), headers, payload
         )
+        if not 200 <= response.status < 300:
+            raise JiraError(f"create issue failed with status {response.status}")
         return str(json.loads(response.body)["key"])

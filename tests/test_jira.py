@@ -2,7 +2,15 @@
 
 from typing import Any
 
-from src.infrastructure.jira import HttpResponse, JiraClient, api_url, auth_header
+import pytest
+
+from src.infrastructure.jira import (
+    HttpResponse,
+    JiraClient,
+    JiraError,
+    api_url,
+    auth_header,
+)
 
 
 def test_api_url_points_at_the_jira_gateway() -> None:
@@ -94,3 +102,27 @@ def test_create_issue_posts_the_payload_to_the_issue_url() -> None:
     )
     assert headers["Authorization"] == auth_header("demo@example.com", "fake-token-123")
     assert body == payload
+
+
+def test_create_issue_raises_on_an_error_status() -> None:
+    """An error status from Jira raises JiraError instead of returning a key."""
+
+    # Arrange
+    def fake_send(
+        method: str,
+        url: str,
+        headers: dict[str, str],
+        body: dict[str, Any] | None,
+    ) -> HttpResponse:
+        return HttpResponse(status=400, body="{}")
+
+    client = JiraClient(
+        cloud_id="11111111-2222-3333-4444-555555555555",
+        email="demo@example.com",
+        token="fake-token-123",  # noqa: S106
+        send=fake_send,
+    )
+
+    # Act / Assert
+    with pytest.raises(JiraError):
+        client.create_issue({"fields": {}})
