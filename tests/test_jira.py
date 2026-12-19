@@ -158,3 +158,17 @@ def test_create_issue_raises_on_a_reply_that_is_not_json() -> None:
 
     # Assert
     assert exc_info.value.retryable is False
+
+
+@pytest.mark.parametrize("body", ["{}", "[]", '{"key": null}', '{"key": ""}'])
+def test_create_issue_raises_when_the_reply_has_no_usable_key(body: str) -> None:
+    """A success reply without a non-empty string key raises a JiraError."""
+    # Arrange
+    client = make_client(fake_reply(201, body))
+
+    # Act
+    with pytest.raises(JiraError) as exc_info:
+        client.create_issue({"fields": {}})
+
+    # Assert
+    assert exc_info.value.retryable is False

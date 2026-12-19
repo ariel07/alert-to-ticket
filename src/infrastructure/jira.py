@@ -111,4 +111,7 @@ class JiraClient:
             raise JiraError(
                 "create issue reply is not a valid JSON", retryable=False
             ) from exc
-        return str(data["key"])
+        key = data.get("key") if isinstance(data, dict) else None
+        if not isinstance(key, str) or not key:
+            raise JiraError("create issue reply has no issue key", retryable=False)
+        return key
