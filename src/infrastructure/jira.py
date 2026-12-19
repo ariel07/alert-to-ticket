@@ -13,6 +13,16 @@ _REST_PATH = "rest/api/3"
 class JiraError(Exception):
     """Jira returned a reply the client cannot use."""
 
+    def __init__(self, message: str, *, retryable: bool) -> None:
+        """Store the message and whether a retry may succeed.
+
+        Args:
+            message: What failed, without secrets or reply bodies.
+            retryable: True if the same request may succeed later.
+        """
+        super().__init__(message)
+        self.retryable = retryable
+
 
 @dataclass(frozen=True, slots=True)
 class HttpResponse:
@@ -91,5 +101,8 @@ class JiraClient:
             "POST", api_url(self._cloud_id, "issue"), headers, payload
         )
         if not 200 <= response.status < 300:
-            raise JiraError(f"create issue failed with status {response.status}")
+            raise JiraError(
+                f"create issue failed with status {response.status}",
+                retryable=response.status == 429,
+            )
         return str(json.loads(response.body)["key"])

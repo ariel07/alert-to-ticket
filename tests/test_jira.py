@@ -122,3 +122,25 @@ def test_create_issue_raises_on_an_error_status() -> None:
     # Act / Assert
     with pytest.raises(JiraError):
         client.create_issue({"fields": {}})
+
+
+def test_create_issue_marks_a_rate_limit_as_retryable() -> None:
+    """A 429 reply raises a JiraError flagged as retryable."""
+
+    # Arrange
+    def fake_send(
+        method: str,
+        url: str,
+        headers: dict[str, str],
+        body: dict[str, Any] | None,
+    ) -> HttpResponse:
+        return HttpResponse(status=429, body="{}")
+
+    client = make_client(fake_send)
+
+    # Act
+    with pytest.raises(JiraError) as exc_info:
+        client.create_issue({"fields": {}})
+
+    # Assert
+    assert exc_info.value.retryable is True
