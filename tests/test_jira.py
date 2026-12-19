@@ -201,3 +201,16 @@ def test_create_issue_marks_a_503_with_retry_after_as_retryable() -> None:
 
     # Assert
     assert exc_info.value.retryable is True
+
+
+def test_create_issue_marks_a_503_without_retry_after_as_not_retryable() -> None:
+    """A 503 with no Retry-After header raises a non-retryable JiraError."""
+    # Arrange
+    client = make_client(fake_reply(503, "{}"))
+
+    # Act
+    with pytest.raises(JiraError) as exc_info:
+        client.create_issue({"fields": {}})
+
+    # Assert
+    assert exc_info.value.retryable is False
