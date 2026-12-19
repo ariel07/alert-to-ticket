@@ -24,16 +24,18 @@ def make_client(send: Send) -> JiraClient:
     )
 
 
-def fake_reply(status: int, body: str) -> Send:
-    """Build a transport that always answers with the given status and body."""
+def fake_reply(
+    status: int, body: str, *, headers: dict[str, str] | None = None
+) -> Send:
+    """Build a transport that always answers with a fixed reply."""
 
     def send(
         method: str,
         url: str,
-        headers: dict[str, str],
+        headers_sent: dict[str, str],
         payload: dict[str, Any] | None,
     ) -> HttpResponse:
-        return HttpResponse(status=status, body=body)
+        return HttpResponse(status=status, body=body, headers=headers or {})
 
     return send
 
@@ -186,3 +188,16 @@ def test_client_repr_does_not_reveal_the_token() -> None:
     # Assert
     assert "fake-token-123" not in printed
     assert encoded not in printed
+
+
+def test_create_issue_marks_a_503_with_retry_after_as_retryable() -> None:
+    """A 503 that carries Retry-After raises a retryable JiraError."""
+    # Arrange
+    client = make_client(fake_reply(503, "{}", headers={"retry-after": "30"}))
+
+    # Act
+    with pytest.raises(JiraError) as exc_info:
+        client.create_issue({"fields": {}})
+
+    # Assert
+    assert exc_info.value.retryable is True

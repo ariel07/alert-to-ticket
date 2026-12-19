@@ -2,8 +2,8 @@
 
 import base64
 import json
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
 from typing import Any
 
 _GATEWAY = "https://api.atlassian.com/ex/jira"
@@ -31,10 +31,12 @@ class HttpResponse:
     # Attributes:
         status: The HTTP status code.
         body: The reply body as text.
+        headers: Reply header names in lowercase, mapped to their values.
     """
 
     status: int
     body: str
+    headers: Mapping[str, str] = field(default_factory=dict)
 
 
 type Send = Callable[[str, str, dict[str, str], dict[str, Any] | None], HttpResponse]
@@ -65,6 +67,20 @@ def auth_header(email: str, token: str) -> str:
     """
     credentials = f"{email}:{token}".encode()
     return "Basic " + base64.b64encode(credentials).decode("ascii")
+
+
+def _is_retryable(response: HttpResponse) -> bool:
+    """Tell whether an error reply says the same request may succeed later.
+
+    Args:
+        response: The error reply from Jira.
+
+    Returns:
+        True for 429, and for 503 only when it carries a Retry-After header.
+    """
+    if response.status == 429:
+        return True
+    return response.status == 503 and "retry-after" in response.headers
 
 
 class JiraClient:
@@ -103,7 +119,7 @@ class JiraClient:
         if not 200 <= response.status < 300:
             raise JiraError(
                 f"create issue failed with status {response.status}",
-                retryable=response.status == 429,
+                retryable=_is_retryable(response),
             )
         try:
             data = json.loads(response.body)
