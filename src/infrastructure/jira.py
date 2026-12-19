@@ -105,4 +105,10 @@ class JiraClient:
                 f"create issue failed with status {response.status}",
                 retryable=response.status == 429,
             )
-        return str(json.loads(response.body)["key"])
+        try:
+            data = json.loads(response.body)
+        except json.JSONDecodeError as exc:
+            raise JiraError(
+                "create issue reply is not a valid JSON", retryable=False
+            ) from exc
+        return str(data["key"])

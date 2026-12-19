@@ -145,3 +145,16 @@ def test_create_issue_marks_a_client_error_as_not_retryable(status: int) -> None
 
     # Assert
     assert exc_info.value.retryable is False
+
+
+def test_create_issue_raises_on_a_reply_that_is_not_json() -> None:
+    """A success status with an unreadable body raises a non-retryable JiraError."""
+    # Arrange
+    client = make_client(fake_reply(201, "not json"))
+
+    # Act
+    with pytest.raises(JiraError) as exc_info:
+        client.create_issue({"fields": {}})
+
+    # Assert
+    assert exc_info.value.retryable is False
