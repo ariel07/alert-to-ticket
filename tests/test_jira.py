@@ -131,3 +131,17 @@ def test_create_issue_marks_a_rate_limit_as_retryable() -> None:
 
     # Assert
     assert exc_info.value.retryable is True
+
+
+@pytest.mark.parametrize("status", [400, 401, 403])
+def test_create_issue_marks_a_client_error_as_not_retryable(status: int) -> None:
+    """Bad request, bad credentials and no permissions are not retried."""
+    # Arrange
+    client = make_client(fake_reply(status, "{}"))
+
+    # Act
+    with pytest.raises(JiraError) as exc_info:
+        client.create_issue({"fields": {}})
+
+    # Assert
+    assert exc_info.value.retryable is False
