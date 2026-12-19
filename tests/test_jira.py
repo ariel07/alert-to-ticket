@@ -24,6 +24,20 @@ def make_client(send: Send) -> JiraClient:
     )
 
 
+def fake_reply(status: int, body: str) -> Send:
+    """Build a transport that always answers with the given status and body."""
+
+    def send(
+        method: str,
+        url: str,
+        headers: dict[str, str],
+        payload: dict[str, Any] | None,
+    ) -> HttpResponse:
+        return HttpResponse(status=status, body=body)
+
+    return send
+
+
 def test_api_url_points_at_the_jira_gateway() -> None:
     """The URL uses the Atlassian gateway, the cloud id and the v3 REST path."""
     # Arrange
@@ -54,17 +68,8 @@ def test_auth_header_is_basic_with_base64_email_and_token() -> None:
 
 def test_create_issue_returns_the_new_ticket_key() -> None:
     """A successful create reply gives back the ticket key."""
-
     # Arrange
-    def fake_send(
-        method: str,
-        url: str,
-        headers: dict[str, str],
-        body: dict[str, Any] | None,
-    ) -> HttpResponse:
-        return HttpResponse(status=201, body='{"id": "10001", "key": "IT-1"}')
-
-    client = make_client(fake_send)
+    client = make_client(fake_reply(201, '{"id":"10001", "key": "IT-1"}'))
 
     # Act
     key = client.create_issue({"fields": {}})
@@ -107,17 +112,8 @@ def test_create_issue_posts_the_payload_to_the_issue_url() -> None:
 
 def test_create_issue_raises_on_an_error_status() -> None:
     """An error status from Jira raises JiraError instead of returning a key."""
-
     # Arrange
-    def fake_send(
-        method: str,
-        url: str,
-        headers: dict[str, str],
-        body: dict[str, Any] | None,
-    ) -> HttpResponse:
-        return HttpResponse(status=400, body="{}")
-
-    client = make_client(fake_send)
+    client = make_client(fake_reply(400, "{}"))
 
     # Act / Assert
     with pytest.raises(JiraError):
@@ -126,17 +122,8 @@ def test_create_issue_raises_on_an_error_status() -> None:
 
 def test_create_issue_marks_a_rate_limit_as_retryable() -> None:
     """A 429 reply raises a JiraError flagged as retryable."""
-
     # Arrange
-    def fake_send(
-        method: str,
-        url: str,
-        headers: dict[str, str],
-        body: dict[str, Any] | None,
-    ) -> HttpResponse:
-        return HttpResponse(status=429, body="{}")
-
-    client = make_client(fake_send)
+    client = make_client(fake_reply(429, "{}"))
 
     # Act
     with pytest.raises(JiraError) as exc_info:
