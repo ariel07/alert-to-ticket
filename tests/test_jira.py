@@ -172,3 +172,17 @@ def test_create_issue_raises_when_the_reply_has_no_usable_key(body: str) -> None
 
     # Assert
     assert exc_info.value.retryable is False
+
+
+def test_client_repr_does_not_reveal_the_token() -> None:
+    """Printing the client never shows the token or its Base64 form."""
+    # Arrange
+    client = make_client(fake_reply(201, '{"key": "IT-1"}'))
+    encoded = auth_header("demo@example.com", "fake-token-123").removeprefix("Basic ")
+
+    # Act
+    printed = repr(client)
+
+    # Assert
+    assert "fake-token-123" not in printed
+    assert encoded not in printed
