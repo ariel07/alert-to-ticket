@@ -315,3 +315,38 @@ def test_find_open_issue_raises_on_an_unusable_reply(body: str) -> None:
 
     # Assert
     assert exc_info.value.retryable is True
+
+
+@pytest.mark.parametrize(
+    ("project_key", "label"),
+    [
+        ("IT OR project = OTHER", "a2t-abc123"),
+        ("IT", 'a2t-abc" OR labels = "x'),
+        ("", "a2t-abc123"),
+        ("IT", ""),
+    ],
+)
+def test_find_open_issue_rejects_unsafe_query_values(
+    project_key: str, label: str
+) -> None:
+    """Values that could change the JQL are rejected before any request is sent."""
+    # Arrange
+    calls: list[str] = []
+
+    def recording_send(
+        method: str,
+        url: str,
+        headers: dict[str, str],
+        body: dict[str, Any] | None,
+    ) -> HttpResponse:
+        calls.append(url)
+        return HttpResponse(status=200, body='{"issues": [], "isLast": true}')
+
+    client = make_client(recording_send)
+
+    # Act
+    with pytest.raises(ValueError):
+        client.find_open_issue(project_key=project_key, label=label)
+
+    # Assert
+    assert calls == []

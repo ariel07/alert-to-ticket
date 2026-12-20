@@ -2,12 +2,15 @@
 
 import base64
 import json
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
 _GATEWAY = "https://api.atlassian.com/ex/jira"
 _REST_PATH = "rest/api/3"
+_PROJECT_KEY_PATTERN = re.compile(r"[A-Z][A-Z0-9_]*")
+_LABEL_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,255}")
 
 
 class JiraError(Exception):
@@ -148,6 +151,10 @@ class JiraClient:
         Returns:
             The issue key, or None when no open issue has the label.
         """
+        if not _PROJECT_KEY_PATTERN.fullmatch(project_key):
+            raise ValueError("project_key has characters that are not allowed")
+        if not _LABEL_PATTERN.fullmatch(label):
+            raise ValueError("label has characters that are not allowed")
         jql = (
             f'project = {project_key} AND labels = "{label}" AND statusCategory != Done'
         )
