@@ -83,6 +83,28 @@ def _is_retryable(response: HttpResponse) -> bool:
     return response.status == 503 and "retry-after" in response.headers
 
 
+def _read_json(response: HttpResponse, *, operation: str, retryable: bool) -> Any:
+    """Parse a Jira body as JSON.
+
+    Args:
+        response: The reply from Jira.
+        operation: A short name for error message, such as `create_issue`.
+        retryable: Whether repeating the request is safe if the body is unreachable.
+
+    Returns:
+        The parse JSON value, not yet checked for shape.
+
+    Raises:
+        JiraError: if the body is not a valid json.
+    """
+    try:
+        return json.loads(response.body)
+    except json.JSONDecodeError as exc:
+        raise JiraError(
+            f"{operation} reply is not valid JSON", retryable=retryable
+        ) from exc
+
+
 class JiraClient:
     """Class the Jira Cloud REST API through injected transport."""
 
@@ -109,12 +131,8 @@ class JiraClient:
             The new issue's key, such as `IT-1`.
         """
         response = self._post("issue", payload, operation="create_issue")
-        try:
-            data = json.loads(response.body)
-        except json.JSONDecodeError as exc:
-            raise JiraError(
-                "create issue reply is not a valid JSON", retryable=False
-            ) from exc
+        data = _read_json(response, operation="create issue", retryable=False)
+
         key = data.get("key") if isinstance(data, dict) else None
         if not isinstance(key, str) or not key:
             raise JiraError("create issue reply has no issue key", retryable=False)
@@ -136,12 +154,7 @@ class JiraClient:
         body: dict[str, Any] = {"jql": jql, "fields": ["key"], "maxResults": 2}
         response = self._post("search/jql", body, operation="find open issue")
 
-        try:
-            data = json.loads(response.body)
-        except json.JSONDecodeError as exc:
-            raise JiraError(
-                "find open issue reply is not valid JSON", retryable=True
-            ) from exc
+        data = _read_json(response, operation="find open issue", retryable=True)
         issues = data.get("issues") if isinstance(data, dict) else None
         if not isinstance(issues, list):
             raise JiraError("find open issue reply has no issues list", retryable=True)
