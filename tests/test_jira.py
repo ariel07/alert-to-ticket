@@ -269,7 +269,7 @@ def test_find_open_issue_posts_the_label_search() -> None:
                 "11111111-2222-3333-4444-555555555555/rest/api/3/search/jql"
             ),
             {
-                "jql": 'project = IT AND labels = "a2t-abc123" AND statusCategory != Done',
+                "jql": 'project = IT AND labels = "a2t-abc123" AND statusCategory != Done ORDER BY created ASC',
                 "fields": ["key"],
                 "maxResults": 2,
             },

@@ -149,15 +149,13 @@ class JiraClient:
             label: The dedupe label to look for.
 
         Returns:
-            The issue key, or None when no open issue has the label.
+            The key of the oldest open issue with the label, or None when there is none.
         """
         if not _PROJECT_KEY_PATTERN.fullmatch(project_key):
             raise ValueError("project_key has characters that are not allowed")
         if not _LABEL_PATTERN.fullmatch(label):
             raise ValueError("label has characters that are not allowed")
-        jql = (
-            f'project = {project_key} AND labels = "{label}" AND statusCategory != Done'
-        )
+        jql = f'project = {project_key} AND labels = "{label}" AND statusCategory != Done ORDER BY created ASC'
         body: dict[str, Any] = {"jql": jql, "fields": ["key"], "maxResults": 2}
         response = self._post("search/jql", body, operation="find open issue")
 
