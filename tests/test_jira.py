@@ -239,3 +239,39 @@ def test_find_open_issue_returns_none_when_nothing_matches() -> None:
 
     # Assert
     assert key is None
+
+
+def test_find_open_issue_posts_the_label_search() -> None:
+    """The client sends one POST to the search URL with the label JQL."""
+    # Arrange
+    calls: list[tuple[str, str, dict[str, Any] | None]] = []
+
+    def recording_send(
+        method: str,
+        url: str,
+        headers: dict[str, str],
+        body: dict[str, Any] | None,
+    ) -> HttpResponse:
+        calls.append((method, url, body))
+        return HttpResponse(status=200, body='{"issues": [], "isLast": true}')
+
+    client = make_client(recording_send)
+
+    # Act
+    client.find_open_issue(project_key="IT", label="a2t-abc123")
+
+    # Assert
+    assert calls == [
+        (
+            "POST",
+            (
+                "https://api.atlassian.com/ex/jira/"
+                "11111111-2222-3333-4444-555555555555/rest/api/3/search/jql"
+            ),
+            {
+                "jql": 'project = IT AND labels = "a2t-abc123" AND statusCategory != Done',
+                "fields": ["key"],
+                "maxResults": 2,
+            },
+        )
+    ]

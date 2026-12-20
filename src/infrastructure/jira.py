@@ -143,7 +143,7 @@ class JiraClient:
             The issue key, or None when no open issue has the label.
         """
         jql = (
-            f'project = {project_key} AND labels = "{label}"AND statusCategory != Done'
+            f'project = {project_key} AND labels = "{label}" AND statusCategory != Done'
         )
         body: dict[str, Any] = {"jql": jql, "fields": ["key"], "maxResults": 2}
         headers = {
