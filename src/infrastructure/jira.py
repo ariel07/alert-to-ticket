@@ -156,4 +156,6 @@ class JiraClient:
         )
 
         issues = json.loads(response.body)["issues"]
+        if not issues:
+            return None
         return str(issues[0]["key"])

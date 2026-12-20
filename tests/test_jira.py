@@ -227,3 +227,15 @@ def test_find_open_issue_returns_the_key_of_a_match() -> None:
 
     # Assert
     assert key == "IT-1"
+
+
+def test_find_open_issue_returns_none_when_nothing_matches() -> None:
+    """An empty search reply means there is no open issue with the label."""
+    # Arrange
+    client = make_client(fake_reply(200, '{"issues": [], "isLast": true}'))
+
+    # Act
+    key = client.find_open_issue(project_key="IT", label="a2t-abc123")
+
+    # Assert
+    assert key is None
