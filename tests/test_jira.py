@@ -275,3 +275,19 @@ def test_find_open_issue_posts_the_label_search() -> None:
             },
         )
     ]
+
+
+@pytest.mark.parametrize(("status", "retryable"), [(429, True), (401, False)])
+def test_find_open_issue_raises_on_an_error_status(
+    status: int, retryable: bool
+) -> None:
+    """An error status from search raises a JiraError with the shared retry rule."""
+    # Arrange
+    client = make_client(fake_reply(status, "{}"))
+
+    # Act
+    with pytest.raises(JiraError) as exc_info:
+        client.find_open_issue(project_key="IT", label="a2t-abc123")
+
+    # Assert
+    assert exc_info.value.retryable is retryable

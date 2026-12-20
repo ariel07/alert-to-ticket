@@ -134,14 +134,7 @@ class JiraClient:
             f'project = {project_key} AND labels = "{label}" AND statusCategory != Done'
         )
         body: dict[str, Any] = {"jql": jql, "fields": ["key"], "maxResults": 2}
-        headers = {
-            "Authorization": self._auth,
-            "Accept": "application/json",
-            "Content-Type": "application/json",
-        }
-        response = self._send(
-            "POST", api_url(self._cloud_id, "search/jql"), headers, body
-        )
+        response = self._post("search/jql", body, operation="find open issue")
 
         issues = json.loads(response.body)["issues"]
         if not issues:
