@@ -171,6 +171,20 @@ class JiraClient:
             raise JiraError("find open issue reply has no issue key", retryable=True)
         return key
 
+    def add_comment(self, *, issue_key: str, comment: dict[str, Any]) -> None:
+        """Add a comment to the Jira issue.
+
+        Args:
+            issue_key: The issue key, such as `IT-1`.
+            comment: The comment bodyas an Atlassian Document Format document.
+
+        Raises:
+            JiraError: If Jira does not accept the comment.
+        """
+        self._post(
+            f"issue/{issue_key}/comment", {"body": comment}, operation="add comment"
+        )
+
     def _post(self, path: str, body: dict[str, Any], *, operation: str) -> HttpResponse:
         """Send a POST request to Jira and check the reply status.
 

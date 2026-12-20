@@ -350,3 +350,36 @@ def test_find_open_issue_rejects_unsafe_query_values(
 
     # Assert
     assert calls == []
+
+
+def test_add_comment_posts_the_comment_to_the_issue() -> None:
+    """The client posts the ADF comment to the issue's comment URL."""
+    # Arrange
+    calls: list[tuple[str, str, dict[str, Any] | None]] = []
+
+    def recording_send(
+        method: str,
+        url: str,
+        headers: dict[str, str],
+        body: dict[str, Any] | None,
+    ) -> HttpResponse:
+        calls.append((method, url, body))
+        return HttpResponse(status=201, body="{}")
+
+    client = make_client(recording_send)
+    comment: dict[str, Any] = {"version": 1, "type": "doc", "content": []}
+
+    # Act
+    client.add_comment(issue_key="IT-1", comment=comment)
+
+    # Assert
+    assert calls == [
+        (
+            "POST",
+            (
+                "https://api.atlassian.com/ex/jira/"
+                "11111111-2222-3333-4444-555555555555/rest/api/3/issue/IT-1/comment"
+            ),
+            {"body": comment},
+        )
+    ]
