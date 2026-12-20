@@ -131,3 +131,29 @@ class JiraClient:
         if not isinstance(key, str) or not key:
             raise JiraError("create issue reply has no issue key", retryable=False)
         return key
+
+    def find_open_issue(self, *, project_key: str, label: str) -> str | None:
+        """Find the open issue in a project that carries a label.
+
+        Args:
+            project_key: The Jira project key, such as `IT`.
+            label: The dedupe label to look for.
+
+        Returns:
+            The issue key, or None when no open issue has the label.
+        """
+        jql = (
+            f'project = {project_key} AND labels = "{label}"AND statusCategory != Done'
+        )
+        body: dict[str, Any] = {"jql": jql, "fields": ["key"], "maxResults": 2}
+        headers = {
+            "Authorization": self._auth,
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = self._send(
+            "POST", api_url(self._cloud_id, "search/jql"), headers, body
+        )
+
+        issues = json.loads(response.body)["issues"]
+        return str(issues[0]["key"])

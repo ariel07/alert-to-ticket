@@ -214,3 +214,16 @@ def test_create_issue_marks_a_503_without_retry_after_as_not_retryable() -> None
 
     # Assert
     assert exc_info.value.retryable is False
+
+
+def test_find_open_issue_returns_the_key_of_a_match() -> None:
+    """A search reply with one issue gives back that issue's key."""
+    # Arrange
+    reply = '{"issues": [{"id": "10000", "key": "IT-1"}], "isLast": true}'
+    client = make_client(fake_reply(200, reply))
+
+    # Act
+    key = client.find_open_issue(project_key="IT", label="a2t-abc123")
+
+    # Assert
+    assert key == "IT-1"
