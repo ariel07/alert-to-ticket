@@ -136,10 +136,22 @@ class JiraClient:
         body: dict[str, Any] = {"jql": jql, "fields": ["key"], "maxResults": 2}
         response = self._post("search/jql", body, operation="find open issue")
 
-        issues = json.loads(response.body)["issues"]
+        try:
+            data = json.loads(response.body)
+        except json.JSONDecodeError as exc:
+            raise JiraError(
+                "find open issue reply is not valid JSON", retryable=True
+            ) from exc
+        issues = data.get("issues") if isinstance(data, dict) else None
+        if not isinstance(issues, list):
+            raise JiraError("find open issue reply has no issues list", retryable=True)
         if not issues:
             return None
-        return str(issues[0]["key"])
+        first = issues[0]
+        key = first.get("key") if isinstance(first, dict) else None
+        if not isinstance(key, str) or not key:
+            raise JiraError("find open issue reply has no issue key", retryable=True)
+        return key
 
     def _post(self, path: str, body: dict[str, Any], *, operation: str) -> HttpResponse:
         """Send a POST request to Jira and check the reply status.

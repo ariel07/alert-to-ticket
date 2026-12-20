@@ -291,3 +291,27 @@ def test_find_open_issue_raises_on_an_error_status(
 
     # Assert
     assert exc_info.value.retryable is retryable
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "not json",
+        "[]",
+        "{}",
+        '{"issues": {}}',
+        '{"issues": [{}]}',
+        '{"issues": [{"key": ""}]}',
+    ],
+)
+def test_find_open_issue_raises_on_an_unusable_reply(body: str) -> None:
+    """A success reply that cannot be read raises a retryable JiraError."""
+    # Arrange
+    client = make_client(fake_reply(200, body))
+
+    # Act
+    with pytest.raises(JiraError) as exc_info:
+        client.find_open_issue(project_key="IT", label="a2t-abc123")
+
+    # Assert
+    assert exc_info.value.retryable is True
