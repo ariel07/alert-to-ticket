@@ -87,18 +87,18 @@ def _is_retryable(response: HttpResponse) -> bool:
 
 
 def _read_json(response: HttpResponse, *, operation: str, retryable: bool) -> Any:
-    """Parse a Jira body as JSON.
+    """Parse a Jira reply body as JSON.
 
     Args:
         response: The reply from Jira.
-        operation: A short name for error message, such as `create_issue`.
-        retryable: Whether repeating the request is safe if the body is unreachable.
+        operation: A short name for error messages, such as `create issue`.
+        retryable: Whether repeating the request is safe if the body is unreadable.
 
     Returns:
-        The parse JSON value, not yet checked for shape.
+        The parsed JSON value, not yet checked for shape.
 
     Raises:
-        JiraError: if the body is not a valid json.
+        JiraError: If the body is not valid JSON.
     """
     try:
         return json.loads(response.body)
