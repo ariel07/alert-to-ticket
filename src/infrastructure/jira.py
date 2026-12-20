@@ -108,19 +108,7 @@ class JiraClient:
         Returns:
             The new issue's key, such as `IT-1`.
         """
-        headers = {
-            "Authorization": self._auth,
-            "Accept": "application/json",
-            "Content-Type": "application/json",
-        }
-        response = self._send(
-            "POST", api_url(self._cloud_id, "issue"), headers, payload
-        )
-        if not 200 <= response.status < 300:
-            raise JiraError(
-                f"create issue failed with status {response.status}",
-                retryable=_is_retryable(response),
-            )
+        response = self._post("issue", payload, operation="create_issue")
         try:
             data = json.loads(response.body)
         except json.JSONDecodeError as exc:
@@ -159,3 +147,30 @@ class JiraClient:
         if not issues:
             return None
         return str(issues[0]["key"])
+
+    def _post(self, path: str, body: dict[str, Any], *, operation: str) -> HttpResponse:
+        """Send a POST request to Jira and check the reply status.
+
+        Args:
+            path: The part of the path after `rest/api/3`, such as `issue`.
+            body: The JSON request body.
+            operation: A short name for error message, such as `create issue`.
+
+        Returns:
+            The reply, when its status is 2xx.
+
+        Raises:
+            JiraError: If the reply status is not 2xxx.
+        """
+        headers = {
+            "Authorization": self._auth,
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        response = self._send("POST", api_url(self._cloud_id, path), headers, body)
+        if not 200 <= response.status < 300:
+            raise JiraError(
+                f"{operation} failed with status {response.status}",
+                retryable=_is_retryable(response),
+            )
+        return response
