@@ -383,3 +383,18 @@ def test_add_comment_posts_the_comment_to_the_issue() -> None:
             {"body": comment},
         )
     ]
+
+
+@pytest.mark.parametrize(("status", "retryable"), [(429, True), (404, False)])
+def test_add_comment_raises_on_an_error_status(status: int, retryable: bool) -> None:
+    """An error status when commenting raises a JiraError with the shared retry rule."""
+    # Arrange
+    client = make_client(fake_reply(status, "{}"))
+    comment: dict[str, Any] = {"version": 1, "type": "doc", "content": []}
+
+    # Act
+    with pytest.raises(JiraError) as exc_info:
+        client.add_comment(issue_key="IT-1", comment=comment)
+
+    # Assert
+    assert exc_info.value.retryable is retryable
