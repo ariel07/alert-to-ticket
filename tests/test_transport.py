@@ -2,7 +2,14 @@
 
 import pytest
 
-from src.infrastructure.transport import urllib_send
+from src.infrastructure.transport import build_request, urllib_send
+
+UNSAFE_URLS = [
+    "http://api.atlassian.com/ex/jira/x/rest/api/3/issue",
+    "https://evil.example.com/rest/api/3/issue",
+    "https://api.atlassian.com.evil.example/rest/api/3/issue",
+    "file:///etc/passwd",
+]
 
 
 @pytest.mark.parametrize(
@@ -19,3 +26,25 @@ def test_urllib_send_refuses_urls_outside_atlassian_gateway(url: str) -> None:
     # Act / Assert
     with pytest.raises(ValueError):
         urllib_send("POST", url, {}, None)
+
+
+def test_build_request_sends_the_body_as_json_bytes() -> None:
+    """The request carries the method, the URL and the body as JSON bytes."""
+    # Arrange
+    url = "https://api.atlassian.com/ex/jira/x/rest/api/3/issue"
+
+    # Act
+    request = build_request("POST", url, {}, {"fields": {"summary": "demo"}})
+
+    # Assert
+    assert request.get_method() == "POST"
+    assert request.full_url == url
+    assert request.data == b'{"fields": {"summary": "demo"}}'
+
+
+@pytest.mark.parametrize("url", UNSAFE_URLS)
+def test_build_request_refuses_urls_outside_the_atlassian_gateway(url: str) -> None:
+    """A request object is never built for a URL outside the Atlassian gateway."""
+    # Act / Assert
+    with pytest.raises(ValueError):
+        build_request("POST", url, {}, None)

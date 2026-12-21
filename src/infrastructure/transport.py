@@ -1,11 +1,27 @@
 """HTTPS transport for the Jira client, built on the standard library."""
 
+import json
+import urllib.request
 from typing import Any
 from urllib.parse import urlsplit
 
 from src.infrastructure.jira import HttpResponse
 
 _ALLOWED_HOST = "api.atlassian.com"
+
+
+def _check_url(url: str) -> None:
+    """Refuse any URL that is not HTTPS on the Atlassian API gateway.
+
+    Args:
+        url: The full request URL.
+
+    Raises:
+        ValueError: If the scheme is not HTTPS or the host is not the gateway.
+    """
+    parts = urlsplit(url)
+    if parts.scheme != "https" or parts.hostname != _ALLOWED_HOST:
+        raise ValueError("url is not an HTTPS address on the Atlassian API gateway.")
 
 
 def urllib_send(
@@ -29,3 +45,29 @@ def urllib_send(
     if parts.scheme != "https" or parts.hostname != _ALLOWED_HOST:
         raise ValueError("url is not an HTTPS address on the Atlassian API gateway")
     raise NotImplementedError("sending is not implemented yet")
+
+
+def build_request(
+    method: str,
+    url: str,
+    headers: dict[str, str],
+    body: dict[str, Any] | None,
+) -> urllib.request.Request:
+    """Build a standard-library request from the transport arguments.
+
+    Args:
+        method: The HTTP method, such as `POST`.
+        url: The full request URL.
+        headers: The request headers.
+        body: The JSON request body, or None for no body.
+
+    Returns:
+        A request whose body is encoded as UTF-8 JSON bytes.
+
+    Raises:
+        ValueError: If the URL is not HTTPS on the Atlassian API gateway.
+    """
+    _check_url(url)
+    data = None if body is None else json.dumps(body).encode("utf-8")
+    # The URL passed _check_url above, so only HTTPS to the gateway reahces here
+    return urllib.request.Request(url, data=data, headers=headers, method=method)  # noqa: S310
