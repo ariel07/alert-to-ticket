@@ -398,3 +398,29 @@ def test_add_comment_raises_on_an_error_status(status: int, retryable: bool) -> 
 
     # Assert
     assert exc_info.value.retryable is retryable
+
+
+@pytest.mark.parametrize("issue_key", ["IT-1/../../myself", "IT-1?x=1", "IT-1 ", ""])
+def test_add_comment_rejects_an_unsafe_issue_key(issue_key: str) -> None:
+    """A key that could change the request path is rejected before sending."""
+    # Arrange
+    calls: list[str] = []
+
+    def recording_send(
+        method: str,
+        url: str,
+        headers: dict[str, str],
+        body: dict[str, Any] | None,
+    ) -> HttpResponse:
+        calls.append(url)
+        return HttpResponse(status=201, body="{}")
+
+    client = make_client(recording_send)
+    comment: dict[str, Any] = {"version": 1, "type": "doc", "content": []}
+
+    # Act
+    with pytest.raises(ValueError):
+        client.add_comment(issue_key=issue_key, comment=comment)
+
+    # Assert
+    assert calls == []

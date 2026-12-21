@@ -11,6 +11,7 @@ _GATEWAY = "https://api.atlassian.com/ex/jira"
 _REST_PATH = "rest/api/3"
 _PROJECT_KEY_PATTERN = re.compile(r"[A-Z][A-Z0-9_]*")
 _LABEL_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,255}")
+_ISSUE_KEY_PATTERN = re.compile(r"[A-Z][A-Z0-9_]*-[0-9]+")
 
 
 class JiraError(Exception):
@@ -180,7 +181,10 @@ class JiraClient:
 
         Raises:
             JiraError: If Jira does not accept the comment.
+            ValueError: If the issue key is not a plain Jira key such as IT-1.
         """
+        if not _ISSUE_KEY_PATTERN.fullmatch(issue_key):
+            raise ValueError("issue_key has characters that are not allowed")
         self._post(
             f"issue/{issue_key}/comment", {"body": comment}, operation="add comment"
         )
