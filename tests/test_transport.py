@@ -65,3 +65,15 @@ def test_to_response_lowercases_header_names() -> None:
         body='{"x": 1}',
         headers={"content-type": "application/json", "retry-after": "30"},
     )
+
+
+def test_to_response_replaces_bytes_that_are_not_utf8() -> None:
+    """Invalid UTF-8 in the body becomes replacement characters, not a crash."""
+    # Arrange
+    body = b'{"key": "IT-\xff"}'
+
+    # Act
+    response = to_response(200, body, [])
+
+    # Assert
+    assert response.body == '{"key": "IT-\ufffd"}'

@@ -85,10 +85,10 @@ def to_response(
         header_items: The reply headers as name and value pairs.
 
     Returns:
-        The reply with the body as text and header names in lowercase.
+        The reply with the body as text (Invalid UTF-8 replaced) and header names in lowercase.
     """
     return HttpResponse(
         status=status,
-        body=body.decode("utf-8"),
+        body=body.decode("utf-8", errors="replace"),
         headers={name.lower(): value for name, value in header_items},
     )
