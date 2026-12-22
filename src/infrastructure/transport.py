@@ -5,7 +5,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Iterable
 from http.client import HTTPMessage
-from typing import IO, Any, NoReturn
+from typing import IO, Any, NoReturn, override
 from urllib.parse import urlsplit
 
 from src.infrastructure.jira import HttpResponse
@@ -103,6 +103,7 @@ class RefuseRedirects(urllib.request.HTTPRedirectHandler):
     Authorization header, to whatever address the redirect names.
     """
 
+    @override
     def redirect_request(
         self,
         req: urllib.request.Request,
