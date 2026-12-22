@@ -2,6 +2,7 @@
 
 import json
 import urllib.request
+from collections.abc import Iterable
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -71,3 +72,23 @@ def build_request(
     data = None if body is None else json.dumps(body).encode("utf-8")
     # The URL passed _check_url above, so only HTTPS to the gateway reahces here
     return urllib.request.Request(url, data=data, headers=headers, method=method)  # noqa: S310
+
+
+def to_response(
+    status: int, body: bytes, header_items: Iterable[tuple[str, str]]
+) -> HttpResponse:
+    """Convert a raw HTTP reply into the client's reply type.
+
+    Args:
+        status: The HTTP status code.
+        body: The raw reply body.
+        header_items: The reply headers as name and value pairs.
+
+    Returns:
+        The reply with the body as text and header names in lowercase.
+    """
+    return HttpResponse(
+        status=status,
+        body=body.decode("utf-8"),
+        headers={name.lower(): value for name, value in header_items},
+    )

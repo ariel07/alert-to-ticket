@@ -2,7 +2,8 @@
 
 import pytest
 
-from src.infrastructure.transport import build_request, urllib_send
+from src.infrastructure.jira import HttpResponse
+from src.infrastructure.transport import build_request, to_response, urllib_send
 
 UNSAFE_URLS = [
     "http://api.atlassian.com/ex/jira/x/rest/api/3/issue",
@@ -48,3 +49,19 @@ def test_build_request_refuses_urls_outside_the_atlassian_gateway(url: str) -> N
     # Act / Assert
     with pytest.raises(ValueError):
         build_request("POST", url, {}, None)
+
+
+def test_to_response_lowercases_header_names() -> None:
+    """The reply keeps its status and body text, with header names in lowercase."""
+    # Arrange
+    header_items = [("Content-type", "application/json"), ("Retry-After", "30")]
+
+    # Act
+    response = to_response(503, b'{"x": 1}', header_items)
+
+    # Assert
+    assert response == HttpResponse(
+        status=503,
+        body='{"x": 1}',
+        headers={"content-type": "application/json", "retry-after": "30"},
+    )
