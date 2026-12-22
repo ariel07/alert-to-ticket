@@ -4,11 +4,13 @@ import http.client
 import io
 import urllib.error
 import urllib.request
+from typing import Self
 
 import pytest
 
 from src.infrastructure.jira import HttpResponse
 from src.infrastructure.transport import (
+    DEFAULT_TIMEOUT_SECONDS,
     RefuseRedirects,
     build_request,
     to_response,
@@ -21,6 +23,46 @@ UNSAFE_URLS = [
     "https://api.atlassian.com.evil.example/rest/api/3/issue",
     "file:///etc/passwd",
 ]
+
+
+class FakeReply:
+    """A stand-in for the reply object that urllib returns."""
+
+    def __init__(
+        self,
+        status: int,
+        body: bytes,
+        headers: dict[str, str],
+    ) -> None:
+        """Store the canned status, body and headers."""
+        self.status = status
+        self.headers = headers
+        self._body = body
+
+    def __enter__(self) -> Self:
+        """Return the reply itself, as a real reply does in a with block."""
+        return self
+
+    def __exit__(self, *args: object) -> None:
+        """Do nothing when the with block ends."""
+
+    def read(self) -> bytes:
+        """Return the canned body."""
+        return self._body
+
+
+class FakeOpener:
+    """A stand-in for a urllib opener that records requests instead of sending them."""
+
+    def __init__(self, reply: FakeReply) -> None:
+        """Store the reply to the hand back."""
+        self.reply = reply
+        self.calls: list[tuple[urllib.request.Request, float]] = []
+
+    def open(self, fullurl: urllib.request.Request, *, timeout: float) -> FakeReply:
+        """Record the request and timeout, then return the canned reply."""
+        self.calls.append((fullurl, timeout))
+        return self.reply
 
 
 @pytest.mark.parametrize(
@@ -110,3 +152,25 @@ def test_refuse_redirects_raises_instead_of_following() -> None:
 
     # Assert
     assert exc_info.value.code == 302
+
+
+def test_urllib_send_returns_the_reply_from_the_opener() -> None:
+    """A successful reply comes back as an HttpResponse, using the default timeout."""
+    # Arrange
+    url = "https://api.atlassian.com/ex/jira/x/rest/api/3/issue"
+    reply = FakeReply(201, b'{"key": "IT-1"}', {"Content-Type": "application/json"})
+    opener = FakeOpener(reply)
+
+    # Act
+    response = urllib_send("POST", url, {}, {"fields": {}}, opener=opener)
+
+    # Assert
+    assert response == HttpResponse(
+        status=201,
+        body='{"key": "IT-1"}',
+        headers={"content-type": "application/json"},
+    )
+    assert len(opener.calls) == 1
+    request, timeout = opener.calls[0]
+    assert request.full_url == url
+    assert timeout == DEFAULT_TIMEOUT_SECONDS

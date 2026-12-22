@@ -5,12 +5,13 @@ import urllib.error
 import urllib.request
 from collections.abc import Iterable
 from http.client import HTTPMessage
-from typing import IO, Any, NoReturn, override
+from typing import IO, Any, NoReturn, Protocol, override
 from urllib.parse import urlsplit
 
 from src.infrastructure.jira import HttpResponse
 
 _ALLOWED_HOST = "api.atlassian.com"
+DEFAULT_TIMEOUT_SECONDS = 10.0
 
 
 def _check_url(url: str) -> None:
@@ -27,11 +28,22 @@ def _check_url(url: str) -> None:
         raise ValueError("url is not an HTTPS address on the Atlassian API gateway.")
 
 
+class Opener(Protocol):
+    """Anything that can open a urllib request with a timeout."""
+
+    def open(self, fullurl: urllib.request.Request, *, timeout: float) -> Any:
+        """Send the request and return the reply."""
+        ...
+
+
 def urllib_send(
     method: str,
     url: str,
     headers: dict[str, str],
     body: dict[str, Any] | None,
+    *,
+    opener: Opener | None = None,
+    timeout: float = DEFAULT_TIMEOUT_SECONDS,
 ) -> HttpResponse:
     """Send one HTTPS request to the Atlassian API gateway.
 
@@ -40,14 +52,20 @@ def urllib_send(
         url: The full request URL.
         headers: The request headers.
         body: The JSON request body, or None for no body.
+        opener: The object that sends the request.
+        timeout: Seconds to wait before giving up on the connection.
 
     Returns:
+        The reply status, body and headers.
+
+    Raises:
         ValueError: If the URL is not HTTPS on the Atlassian API gateway.
     """
-    parts = urlsplit(url)
-    if parts.scheme != "https" or parts.hostname != _ALLOWED_HOST:
-        raise ValueError("url is not an HTTPS address on the Atlassian API gateway")
-    raise NotImplementedError("sending is not implemented yet")
+    request = build_request(method, url, headers, body)
+    if opener is None:
+        raise NotImplementedError("the default opener is not implemented yet")
+    with opener.open(request, timeout=timeout) as reply:
+        return to_response(reply.status, reply.read(), reply.headers.items())
 
 
 def build_request(
