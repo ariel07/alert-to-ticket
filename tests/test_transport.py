@@ -1,9 +1,19 @@
 """Tests for the urllib HTTPS transport."""
 
+import http.client
+import io
+import urllib.error
+import urllib.request
+
 import pytest
 
 from src.infrastructure.jira import HttpResponse
-from src.infrastructure.transport import build_request, to_response, urllib_send
+from src.infrastructure.transport import (
+    RefuseRedirects,
+    build_request,
+    to_response,
+    urllib_send,
+)
 
 UNSAFE_URLS = [
     "http://api.atlassian.com/ex/jira/x/rest/api/3/issue",
@@ -77,3 +87,26 @@ def test_to_response_replaces_bytes_that_are_not_utf8() -> None:
 
     # Assert
     assert response.body == '{"key": "IT-\ufffd"}'
+
+
+def test_refuse_redirects_raises_instead_of_following() -> None:
+    """A redirect becomes an HTTPError with the redirect status, never a new request."""
+    # Arrange
+    handler = RefuseRedirects()
+    request = urllib.request.Request(
+        "https://api.atlassian.com/ex/jira/x/rest/api/3/issue"
+    )
+
+    # Act
+    with pytest.raises(urllib.error.HTTPError) as exc_info:
+        handler.redirect_request(
+            request,
+            io.BytesIO(b""),
+            302,
+            "Found",
+            http.client.HTTPMessage(),
+            "https://evil.example/",
+        )
+
+    # Assert
+    assert exc_info.value.code == 302

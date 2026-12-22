@@ -1,9 +1,11 @@
 """HTTPS transport for the Jira client, built on the standard library."""
 
 import json
+import urllib.error
 import urllib.request
 from collections.abc import Iterable
-from typing import Any
+from http.client import HTTPMessage
+from typing import IO, Any, NoReturn
 from urllib.parse import urlsplit
 
 from src.infrastructure.jira import HttpResponse
@@ -92,3 +94,35 @@ def to_response(
         body=body.decode("utf-8", errors="replace"),
         headers={name.lower(): value for name, value in header_items},
     )
+
+
+class RefuseRedirects(urllib.request.HTTPRedirectHandler):
+    """Redirect handler that never follows a redirect.
+
+    Following a redirect would send the request handlers, including the
+    Authorization header, to whatever address the redirect names.
+    """
+
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: IO[bytes],
+        code: int,
+        msg: str,
+        headers: HTTPMessage,
+        newurl: str,
+    ) -> NoReturn:
+        """Refuse the redirect by raising instead of returning a new request.
+
+        Args:
+            req: The original request.
+            fp: The redirect reply body.
+            code: The redirect status code, such as 302.
+            msg: The status message, such as `Found`.
+            headers: The redirect reply headers.
+            newurl: The address the redirect points to.
+
+        Raises:
+            HTTPError: Always, with the redirect status code.
+        """
+        raise urllib.error.HTTPError(req.full_url, code, msg, headers, fp)
