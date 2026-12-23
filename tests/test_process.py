@@ -1,12 +1,16 @@
 """Tests for processing one alarm against a ticket system."""
 
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from src.core.alarm import Alarm, parse_alarm_message
+import pytest
+
+from src.core.action import Action
+from src.core.alarm import Alarm, AlarmState, parse_alarm_message
 from src.core.dedupe import build_dedupe_label
 from src.core.process import process_alarm
-from src.core.ticket import build_issue_payload
+from src.core.ticket import build_comment, build_issue_payload
 
 FIXTURES = Path(__file__).parent.parent / "scripts" / "fixtures"
 
@@ -53,3 +57,34 @@ def test_process_alarm_creates_a_ticket_when_none_is_open() -> None:
     label = build_dedupe_label(alarm.arn)
     payload = build_issue_payload(alarm, project_key="IT", issue_type_id="10003")
     assert tickets.calls == [("find", ("IT", label)), ("create", payload)]
+
+
+@pytest.mark.parametrize("state", [AlarmState.ALARM, AlarmState.OK])
+def test_process_alarm_comments_on_the_open_ticket(state: AlarmState) -> None:
+    """A repeat ALARM or a recovery comments on the open ticket instead of creating."""
+    # Arrange
+    alarm = replace(load_alarm(), state=state)
+    tickets = FakeTicketSystem(open_issue="IT-7")
+
+    # Act
+    process_alarm(alarm, tickets=tickets, project_key="IT", issue_type_id="10003")
+
+    # Assert
+    assert tickets.calls[1:] == [("comment", ("IT-7", build_comment(alarm)))]
+
+
+@pytest.mark.parametrize("state", [AlarmState.OK, AlarmState.INSUFFICIENT_DATA])
+def test_process_alarm_ignores_states_that_need_no_ticket(state: AlarmState) -> None:
+    """OK with no open ticket, and INSUFFICIENT_DATA, change nothing in Jira."""
+    # Arrange
+    alarm = replace(load_alarm(), state=state)
+    tickets = FakeTicketSystem(open_issue=None)
+
+    # Act
+    action = process_alarm(
+        alarm, tickets=tickets, project_key="IT", issue_type_id="10003"
+    )
+
+    # Assert
+    assert action is Action.IGNORE
+    assert [name for name, _ in tickets.calls] == ["find"]

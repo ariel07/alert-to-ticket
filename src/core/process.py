@@ -5,7 +5,7 @@ from typing import Any, Protocol
 from src.core.action import Action, decide_action
 from src.core.alarm import Alarm
 from src.core.dedupe import build_dedupe_label
-from src.core.ticket import build_issue_payload
+from src.core.ticket import build_comment, build_issue_payload
 
 
 class TicketSystem(Protocol):
@@ -46,4 +46,6 @@ def process_alarm(
             alarm, project_key=project_key, issue_type_id=issue_type_id
         )
         tickets.create_issue(payload)
+    elif action is Action.ADD_COMMENT and open_key is not None:
+        tickets.add_comment(issue_key=open_key, comment=build_comment(alarm))
     return action
