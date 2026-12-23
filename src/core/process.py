@@ -86,6 +86,9 @@ def handle_event(
         tickets: The ticket system to search and update.
         project_key: The Jira project key, such as `IT`.
         issue_type_id: The issue type id for new tickets.
+
+    Raises:
+        TicketError: If a ticket update fails in a way a retry may fix.
     """
     try:
         messages = extract_alarm_messages(event)
@@ -98,7 +101,16 @@ def handle_event(
         except AlarmParseError as exc:
             logger.error("rejected alarm: %s", exc)
             continue
-        action = process_alarm(
-            alarm, tickets=tickets, project_key=project_key, issue_type_id=issue_type_id
-        )
+        try:
+            action = process_alarm(
+                alarm,
+                tickets=tickets,
+                project_key=project_key,
+                issue_type_id=issue_type_id,
+            )
+        except TicketError as exc:
+            if exc.retryable:
+                raise
+            logger.error("ticket update failed: %s", exc)
+            continue
         logger.info("alarm processed: state=%s action=%s", alarm.state, action)

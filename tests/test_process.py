@@ -3,14 +3,14 @@
 import logging
 from dataclasses import replace
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn, override
 
 import pytest
 
 from src.core.action import Action
 from src.core.alarm import Alarm, AlarmState, parse_alarm_message
 from src.core.dedupe import build_dedupe_label
-from src.core.process import handle_event, process_alarm
+from src.core.process import TicketError, handle_event, process_alarm
 from src.core.ticket import build_comment, build_issue_payload
 
 FIXTURES = Path(__file__).parent.parent / "scripts" / "fixtures"
@@ -43,6 +43,20 @@ class FakeTicketSystem:
     def add_comment(self, *, issue_key: str, comment: dict[str, Any]) -> None:
         """Record the comment."""
         self.calls.append(("comment", (issue_key, comment)))
+
+
+class FailingTicketSystem(FakeTicketSystem):
+    """A ticket system whose search fails with the given error."""
+
+    def __init__(self, error: TicketError) -> None:
+        """Store the error the search should raise."""
+        super().__init__()
+        self.error = error
+
+    @override
+    def find_open_issue(self, *, project_key: str, label: str) -> NoReturn:
+        """Raise the stored error instead of searching."""
+        raise self.error
 
 
 def make_event(*messages: str) -> dict[str, Any]:
@@ -151,3 +165,33 @@ def test_handle_event_rejects_a_malformed_event_without_raising(
     # Assert
     assert tickets.calls == []
     assert "rejected event" in caplog.text
+
+
+def test_handle_event_reraises_a_retryable_ticket_error() -> None:
+    """A failure a retry may fix is raised again, so Lambda retries the event."""
+    # Arrange
+    raw = (FIXTURES / "metric_alarm_alarm.json").read_text(encoding="utf-8")
+    tickets = FailingTicketSystem(TicketError("busy", retryable=True))
+
+    # Act / Assert
+    with pytest.raises(TicketError):
+        handle_event(
+            make_event(raw), tickets=tickets, project_key="IT", issue_type_id="10003"
+        )
+
+
+def test_handle_event_logs_a_non_retryable_ticket_error(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A failure a retry cannot fix is logged as an error and not raised."""
+    # Arrange
+    raw = (FIXTURES / "metric_alarm_alarm.json").read_text(encoding="utf-8")
+    tickets = FailingTicketSystem(TicketError("bad request", retryable=False))
+
+    # Act
+    handle_event(
+        make_event(raw), tickets=tickets, project_key="IT", issue_type_id="10003"
+    )
+
+    # Assert
+    assert "ticket update failed: bad request" in caplog.text
