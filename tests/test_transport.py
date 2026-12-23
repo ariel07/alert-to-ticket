@@ -8,7 +8,7 @@ from typing import NoReturn, Self
 
 import pytest
 
-from src.infrastructure.jira import HttpResponse
+from src.infrastructure.jira import HttpResponse, JiraError
 from src.infrastructure.transport import (
     DEFAULT_TIMEOUT_SECONDS,
     RefuseRedirects,
@@ -206,3 +206,22 @@ def test_urllib_send_returns_an_http_error_as_a_reply() -> None:
     assert response == HttpResponse(
         status=503, body="{}", headers={"retry-after": "30"}
     )
+
+
+@pytest.mark.parametrize(
+    "error", [urllib.error.URLError("name lookup failed"), TimeoutError("timed out")]
+)
+def test_urllib_send_raises_a_retryable_error_when_no_reply_arrives(
+    error: Exception,
+) -> None:
+    """A network failure or timeout raises a retryable JiraError."""
+    # Arrange
+    url = "https://api.atlassian.com/ex/jira/x/rest/api/3/issue"
+    opener = FailingOpener(error)
+
+    # Act
+    with pytest.raises(JiraError) as exc_info:
+        urllib_send("POST", url, {}, {"fields": {}}, opener=opener)
+
+    # Assert
+    assert exc_info.value.retryable is True

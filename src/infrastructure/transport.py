@@ -8,7 +8,7 @@ from http.client import HTTPMessage
 from typing import IO, Any, NoReturn, Protocol, override
 from urllib.parse import urlsplit
 
-from src.infrastructure.jira import HttpResponse
+from src.infrastructure.jira import HttpResponse, JiraError
 
 _ALLOWED_HOST = "api.atlassian.com"
 DEFAULT_TIMEOUT_SECONDS = 10.0
@@ -60,6 +60,7 @@ def urllib_send(
 
     Raises:
         ValueError: If the URL is not HTTPS on the Atlassian API gateway.
+        JiraError: If no reply arrives, such as on a network failure or timeout.
     """
     request = build_request(method, url, headers, body)
     if opener is None:
@@ -70,6 +71,8 @@ def urllib_send(
     except urllib.error.HTTPError as exc:
         with exc:
             return to_response(exc.code, exc.read(), exc.headers.items())
+    except (urllib.error.URLError, TimeoutError) as exc:
+        raise JiraError("no reply from Jira", retryable=True) from exc
 
 
 def build_request(
