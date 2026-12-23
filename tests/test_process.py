@@ -12,6 +12,7 @@ from src.core.alarm import Alarm, AlarmState, parse_alarm_message
 from src.core.dedupe import build_dedupe_label
 from src.core.process import TicketError, handle_event, process_alarm
 from src.core.ticket import build_comment, build_issue_payload
+from src.infrastructure.jira import HttpResponse, JiraClient, auth_header
 
 FIXTURES = Path(__file__).parent.parent / "scripts" / "fixtures"
 
@@ -195,3 +196,36 @@ def test_handle_event_logs_a_non_retryable_ticket_error(
 
     # Assert
     assert "ticket update failed: bad request" in caplog.text
+
+
+def test_handle_event_never_logs_the_jira_token(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """When Jira rejects the token, no log line contains it or its Base64 form."""
+    # Arrange
+    raw = (FIXTURES / "metric_alarm_alarm.json").read_text(encoding="utf-8")
+    token = "fake-token-123"  # noqa: S105
+
+    def reject(
+        method: str, url: str, headers: dict[str, str], body: dict[str, Any] | None
+    ) -> HttpResponse:
+        return HttpResponse(status=401, body='{"message": "unauthorized"}')
+
+    client = JiraClient(
+        cloud_id="11111111-2222-3333-4444-555555555555",
+        email="demo@example.com",
+        token=token,
+        send=reject,
+    )
+    caplog.set_level(logging.DEBUG)
+
+    # Act
+    handle_event(
+        make_event(raw), tickets=client, project_key="IT", issue_type_id="10003"
+    )
+
+    # Assert
+    encoded = auth_header("demo@example.com", token).removeprefix("Basic ")
+    assert "ticket update failed" in caplog.text
+    assert token not in caplog.text
+    assert encoded not in caplog.text
