@@ -2,6 +2,24 @@ AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: Alert-to-Ticket - CloudWatch alarms to Jira Service Management tickets.
 
+Parameters:
+  JiraCloudId:
+    Type: String
+    Description: Cloud id of the Jira site.
+    AllowedPattern: "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+  JiraEmail:
+    Type: String
+    Description: Email of the Jira account that owns the API token.
+    AllowedPattern: "[^@ ]+@[^@ ]+"
+  JiraProjectKey:
+    Type: String
+    Description: Key of the Jira project that receives the tickets.
+    AllowedPattern: "[A-Z][A-Z0-9_]*"
+  JiraIssueTypeId:
+    Type: String
+    Description: Id of the Jira issue type to create.
+    AllowedPattern: "[0-9]+"
+
 Resources:
   AlertToTicketFunction:
     Type: AWS::Serverless::Function
@@ -13,3 +31,9 @@ Resources:
       LoggingConfig:
         LogFormat: JSON
         ApplicationLogLevel: INFO
+      Environment:
+        Variables:
+          JIRA_CLOUD_ID: !Ref JiraCloudId
+          JIRA_EMAIL: !Ref JiraEmail
+          JIRA_PROJECT_KEY: !Ref JiraProjectKey
+          JIRA_ISSUE_TYPE_ID: !Ref JiraIssueTypeId
