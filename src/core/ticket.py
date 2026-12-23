@@ -56,6 +56,26 @@ def build_description(alarm: Alarm) -> dict[str, Any]:
     return {"version": 1, "type": "doc", "content": paragraphs}
 
 
+def build_comment(alarm: Alarm) -> dict[str, Any]:
+    """Build the ADF comment for an alarm that changed state on an open ticket.
+
+    Args:
+        alarm: The parsed alarm.
+
+    Returns:
+        An Atlassian Document Format document with the new state, reason and time.
+    """
+    return {
+        "version": 1,
+        "type": "doc",
+        "content": [
+            _paragraph(f"Alarm is now {alarm.state}."),
+            _paragraph(f"Reason: {alarm.reason}"),
+            _paragraph(f"State changed at: {alarm.state_change_time}"),
+        ],
+    }
+
+
 def build_issue_payload(
     alarm: Alarm, *, project_key: str, issue_type_id: str
 ) -> dict[str, Any]:

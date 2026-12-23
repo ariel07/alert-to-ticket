@@ -6,7 +6,12 @@ import pytest
 
 from src.core.alarm import Alarm, AlarmState
 from src.core.dedupe import build_dedupe_label
-from src.core.ticket import build_description, build_issue_payload, build_summary
+from src.core.ticket import (
+    build_comment,
+    build_description,
+    build_issue_payload,
+    build_summary,
+)
 
 
 def make_alarm(name: str = "demo-api-errors") -> Alarm:
@@ -228,3 +233,37 @@ def test_build_issue_payload_includes_the_dedupe_label() -> None:
 
     # Assert
     assert payload["fields"]["labels"] == [build_dedupe_label(alarm.arn)]
+
+
+def test_build_comment_states_the_new_state_reason_and_time() -> None:
+    """A comment says which state the alarm moved to, why and when."""
+    # Arrange
+    alarm = make_alarm()
+
+    # Act
+    comment = build_comment(alarm)
+
+    # Assert
+    assert comment == {
+        "version": 1,
+        "type": "doc",
+        "content": [
+            {
+                "type": "paragraph",
+                "content": [{"type": "text", "text": f"Alarm is now {alarm.state}."}],
+            },
+            {
+                "type": "paragraph",
+                "content": [{"type": "text", "text": f"Reason: {alarm.reason}"}],
+            },
+            {
+                "type": "paragraph",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": f"State changed at: {alarm.state_change_time}",
+                    }
+                ],
+            },
+        ],
+    }
