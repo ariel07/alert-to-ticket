@@ -56,7 +56,7 @@ def urllib_send(
         timeout: Seconds to wait before giving up on the connection.
 
     Returns:
-        The reply status, body and headers.
+        The reply status, body and headers, including 4xx and 5xx replies.
 
     Raises:
         ValueError: If the URL is not HTTPS on the Atlassian API gateway.
@@ -64,8 +64,12 @@ def urllib_send(
     request = build_request(method, url, headers, body)
     if opener is None:
         raise NotImplementedError("the default opener is not implemented yet")
-    with opener.open(request, timeout=timeout) as reply:
-        return to_response(reply.status, reply.read(), reply.headers.items())
+    try:
+        with opener.open(request, timeout=timeout) as reply:
+            return to_response(reply.status, reply.read(), reply.headers.items())
+    except urllib.error.HTTPError as exc:
+        with exc:
+            return to_response(exc.code, exc.read(), exc.headers.items())
 
 
 def build_request(

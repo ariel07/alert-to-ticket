@@ -4,7 +4,7 @@ import http.client
 import io
 import urllib.error
 import urllib.request
-from typing import Self
+from typing import NoReturn, Self
 
 import pytest
 
@@ -63,6 +63,18 @@ class FakeOpener:
         """Record the request and timeout, then return the canned reply."""
         self.calls.append((fullurl, timeout))
         return self.reply
+
+
+class FailingOpener:
+    """A stand-in opener that raise the given error instead of replying."""
+
+    def __init__(self, error: Exception) -> None:
+        """Store the error to raise."""
+        self.error = error
+
+    def open(self, fullurl: urllib.request.Request, *, timeout: float) -> NoReturn:
+        """Raise the stored error."""
+        raise self.error
 
 
 @pytest.mark.parametrize(
@@ -174,3 +186,23 @@ def test_urllib_send_returns_the_reply_from_the_opener() -> None:
     request, timeout = opener.calls[0]
     assert request.full_url == url
     assert timeout == DEFAULT_TIMEOUT_SECONDS
+
+
+def test_urllib_send_returns_an_http_error_as_a_reply() -> None:
+    """A 4xx or 5xx reply comes back as an HttpResponse so retry rules can read it."""
+    # Arrange
+    url = "https://api.atlassian.com/ex/jira/x/rest/api/3/issue"
+    headers = http.client.HTTPMessage()
+    headers["Retry-After"] = "30"
+    error = urllib.error.HTTPError(
+        url, 503, "Service Unavailable", headers, io.BytesIO(b"{}")
+    )
+    opener = FailingOpener(error)
+
+    # Act
+    response = urllib_send("POST", url, {}, {"fields": {}}, opener=opener)
+
+    # Assert
+    assert response == HttpResponse(
+        status=503, body="{}", headers={"retry-after": "30"}
+    )
