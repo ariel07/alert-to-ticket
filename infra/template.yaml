@@ -6,7 +6,7 @@ Resources:
   AlertToTicketFunction:
     Type: AWS::Serverless::Function
     Properties:
-      CodeUri: ../
+      CodeUri: ../app/
       Handler: handler.lambda_handler
       Runtime: python3.14
       Timeout: 30

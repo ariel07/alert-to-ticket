@@ -5,6 +5,9 @@ description = "CloudWatch alarm to SNS to Lambda to Jira Service Management tick
 readme = "README.md"
 requires-python = ">=3.14"
 
+[tool.ruff]
+src = ["app", "."]
+
 [tool.ruff.lint]
 extend-select = ["I", "D", "B", "UP", "S"]
 
@@ -17,9 +20,10 @@ convention = "google"
 [tool.mypy]
 python_version = "3.14"
 strict = true
-files = "src"
+files = "app"
+mypy_path = "app"
 
 [tool.pytest]
 minversion = "9.0"
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = ["app", "."]
