@@ -1,5 +1,6 @@
 """Tests for processing one alarm against a ticket system."""
 
+import logging
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -9,7 +10,7 @@ import pytest
 from src.core.action import Action
 from src.core.alarm import Alarm, AlarmState, parse_alarm_message
 from src.core.dedupe import build_dedupe_label
-from src.core.process import process_alarm
+from src.core.process import handle_event, process_alarm
 from src.core.ticket import build_comment, build_issue_payload
 
 FIXTURES = Path(__file__).parent.parent / "scripts" / "fixtures"
@@ -42,6 +43,11 @@ class FakeTicketSystem:
     def add_comment(self, *, issue_key: str, comment: dict[str, Any]) -> None:
         """Record the comment."""
         self.calls.append(("comment", (issue_key, comment)))
+
+
+def make_event(*messages: str) -> dict[str, Any]:
+    """Wrap alarm messages in an SNS event."""
+    return {"Records": [{"Sns": {"Message": message}} for message in messages]}
 
 
 def test_process_alarm_creates_a_ticket_when_none_is_open() -> None:
@@ -88,3 +94,60 @@ def test_process_alarm_ignores_states_that_need_no_ticket(state: AlarmState) -> 
     # Assert
     assert action is Action.IGNORE
     assert [name for name, _ in tickets.calls] == ["find"]
+
+
+def test_handle_event_processes_each_alarm_and_logs_the_action(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Each alarm in the event is processed and its action is logged at INFO."""
+    # Arrange
+    raw = (FIXTURES / "metric_alarm_alarm.json").read_text(encoding="utf-8")
+    tickets = FakeTicketSystem()
+    caplog.set_level(logging.INFO)
+
+    # Act
+    handle_event(
+        make_event(raw), tickets=tickets, project_key="IT", issue_type_id="10003"
+    )
+
+    # Assert
+    assert [name for name, _ in tickets.calls] == ["find", "create"]
+    assert "action=create_ticket" in caplog.text
+
+
+def test_handle_event_skips_a_malformed_alarm_and_continues(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A bad alarm is logged as an error and the next alarm is still processed."""
+    # Arrange
+    raw = (FIXTURES / "metric_alarm_alarm.json").read_text(encoding="utf-8")
+    tickets = FakeTicketSystem()
+
+    # Act
+    handle_event(
+        make_event("not json", raw),
+        tickets=tickets,
+        project_key="IT",
+        issue_type_id="10003",
+    )
+
+    # Assert
+    assert [name for name, _ in tickets.calls] == ["find", "create"]
+    assert "rejected alarm" in caplog.text
+
+
+def test_handle_event_rejects_a_malformed_event_without_raising(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """An event without records is logged as an error and nothing is sent to Jira."""
+    # Arrange
+    tickets = FakeTicketSystem()
+
+    # Act
+    handle_event(
+        {"Records": []}, tickets=tickets, project_key="IT", issue_type_id="10003"
+    )
+
+    # Assert
+    assert tickets.calls == []
+    assert "rejected event" in caplog.text

@@ -1,11 +1,15 @@
 """Processing one alarm against a ticket system."""
 
+import logging
 from typing import Any, Protocol
 
 from src.core.action import Action, decide_action
-from src.core.alarm import Alarm
+from src.core.alarm import Alarm, AlarmParseError, parse_alarm_message
 from src.core.dedupe import build_dedupe_label
+from src.core.event import extract_alarm_messages
 from src.core.ticket import build_comment, build_issue_payload
+
+logger = logging.getLogger(__name__)
 
 
 class TicketError(Exception):
@@ -63,3 +67,38 @@ def process_alarm(
     elif action is Action.ADD_COMMENT and open_key is not None:
         tickets.add_comment(issue_key=open_key, comment=build_comment(alarm))
     return action
+
+
+def handle_event(
+    event: dict[str, Any],
+    *,
+    tickets: TicketSystem,
+    project_key: str,
+    issue_type_id: str,
+) -> None:
+    """Process every alarm in an SNS event.
+
+    Malformed events and alarms are logged as errors and skipped, because
+    retrying cannot fix them.
+
+    Args:
+        event: The SNS event delivered to the Lambda function.
+        tickets: The ticket system to search and update.
+        project_key: The Jira project key, such as `IT`.
+        issue_type_id: The issue type id for new tickets.
+    """
+    try:
+        messages = extract_alarm_messages(event)
+    except AlarmParseError as exc:
+        logger.error("rejected event: %s", exc)
+        return
+    for raw in messages:
+        try:
+            alarm = parse_alarm_message(raw)
+        except AlarmParseError as exc:
+            logger.error("rejected alarm: %s", exc)
+            continue
+        action = process_alarm(
+            alarm, tickets=tickets, project_key=project_key, issue_type_id=issue_type_id
+        )
+        logger.info("alarm processed: state=%s action=%s", alarm.state, action)
