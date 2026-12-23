@@ -10,3 +10,6 @@ Resources:
       Handler: handler.lambda_handler
       Runtime: python3.14
       Timeout: 30
+      LoggingConfig:
+        LogFormat: JSON
+        ApplicationLogLevel: INFO
