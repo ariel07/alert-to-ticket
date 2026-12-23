@@ -1,0 +1,12 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Alert-to-Ticket - CloudWatch alarms to Jira Service Management tickets.
+
+Resources:
+  AlertToTicketFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../
+      Handler: handler.lambda_handler
+      Runtime: python3.14
+      Timeout: 30
