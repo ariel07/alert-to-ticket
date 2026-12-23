@@ -7,6 +7,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from src.core.process import TicketError
+
 _GATEWAY = "https://api.atlassian.com/ex/jira"
 _REST_PATH = "rest/api/3"
 _PROJECT_KEY_PATTERN = re.compile(r"[A-Z][A-Z0-9_]*")
@@ -14,18 +16,8 @@ _LABEL_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,255}")
 _ISSUE_KEY_PATTERN = re.compile(r"[A-Z][A-Z0-9_]*-[0-9]+")
 
 
-class JiraError(Exception):
+class JiraError(TicketError):
     """Jira returned a reply the client cannot use."""
-
-    def __init__(self, message: str, *, retryable: bool) -> None:
-        """Store the message and whether a retry may succeed.
-
-        Args:
-            message: What failed, without secrets or reply bodies.
-            retryable: True if the same request may succeed later.
-        """
-        super().__init__(message)
-        self.retryable = retryable
 
 
 @dataclass(frozen=True, slots=True)

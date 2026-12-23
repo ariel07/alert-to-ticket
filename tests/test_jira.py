@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 
+from src.core.process import TicketError
 from src.infrastructure.jira import (
     HttpResponse,
     JiraClient,
@@ -424,3 +425,13 @@ def test_add_comment_rejects_an_unsafe_issue_key(issue_key: str) -> None:
 
     # Assert
     assert calls == []
+
+
+def test_jira_error_is_a_ticket_error() -> None:
+    """Core code can catch Jira failures without importing the Jira client."""
+    # Act
+    error = JiraError("failed", retryable=True)
+
+    # Assert
+    assert isinstance(error, TicketError)
+    assert error.retryable is True

@@ -8,6 +8,20 @@ from src.core.dedupe import build_dedupe_label
 from src.core.ticket import build_comment, build_issue_payload
 
 
+class TicketError(Exception):
+    """A ticket system operation failed."""
+
+    def __init__(self, message: str, *, retryable: bool) -> None:
+        """Store the message and whether a retry may succeed.
+
+        Args:
+            message: What failed, without secrets or reply bodies.
+            retryable: True if the same request may succeed later.
+        """
+        super().__init__(message)
+        self.retryable = retryable
+
+
 class TicketSystem(Protocol):
     """The ticket operations that alarm processing needs."""
 
