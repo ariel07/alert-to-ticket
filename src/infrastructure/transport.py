@@ -64,10 +64,9 @@ def urllib_send(
         JiraError: If no reply arrives, such as on a network failure or timeout.
     """
     request = build_request(method, url, headers, body)
-    if opener is None:
-        raise NotImplementedError("the default opener is not implemented yet")
+    active = opener if opener is not None else default_opener()
     try:
-        with opener.open(request, timeout=timeout) as reply:
+        with active.open(request, timeout=timeout) as reply:
             return to_response(reply.status, reply.read(), reply.headers.items())
     except urllib.error.HTTPError as exc:
         with exc:
@@ -164,3 +163,12 @@ def opener_handlers() -> list[urllib.request.BaseHandler]:
     """
     context = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)
     return [RefuseRedirects(), urllib.request.HTTPSHandler(context=context)]
+
+
+def default_opener() -> urllib.request.OpenerDirector:
+    """Build the opener used for real requests.
+
+    Returns:
+        An opener that refuses redirects and verifies HTTPS certificates.
+    """
+    return urllib.request.build_opener(*opener_handlers())

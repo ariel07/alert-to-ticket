@@ -8,6 +8,7 @@ from typing import NoReturn, Self
 
 import pytest
 
+from src.infrastructure import transport
 from src.infrastructure.jira import HttpResponse, JiraError
 from src.infrastructure.transport import (
     DEFAULT_TIMEOUT_SECONDS,
@@ -238,3 +239,20 @@ def test_opener_handlers_refuse_redirects_and_verify_https() -> None:
         RefuseRedirects,
         urllib.request.HTTPSHandler,
     ]
+
+
+def test_urllib_send_uses_the_default_opener_when_none_is_given(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Without an injected opener, the real default opener is used."""
+    # Arrange
+    url = "https://api.atlassian.com/ex/jira/x/rest/api/3/issue"
+    opener = FakeOpener(FakeReply(200, b"{}", {}))
+    monkeypatch.setattr(transport, "default_opener", lambda: opener)
+
+    # Act
+    response = urllib_send("POST", url, {}, {"fields": {}})
+
+    # Assert
+    assert response.status == 200
+    assert len(opener.calls) == 1
