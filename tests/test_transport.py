@@ -13,6 +13,7 @@ from src.infrastructure.transport import (
     DEFAULT_TIMEOUT_SECONDS,
     RefuseRedirects,
     build_request,
+    opener_handlers,
     to_response,
     urllib_send,
 )
@@ -225,3 +226,15 @@ def test_urllib_send_raises_a_retryable_error_when_no_reply_arrives(
 
     # Assert
     assert exc_info.value.retryable is True
+
+
+def test_opener_handlers_refuse_redirects_and_verify_https() -> None:
+    """The real opener is built from the redirect refusal and a verifying HTTPS handler."""
+    # Act
+    handlers = opener_handlers()
+
+    # Assert
+    assert [type(handler) for handler in handlers] == [
+        RefuseRedirects,
+        urllib.request.HTTPSHandler,
+    ]

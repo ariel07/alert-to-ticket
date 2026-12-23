@@ -1,6 +1,7 @@
 """HTTPS transport for the Jira client, built on the standard library."""
 
 import json
+import ssl
 import urllib.error
 import urllib.request
 from collections.abc import Iterable
@@ -152,3 +153,14 @@ class RefuseRedirects(urllib.request.HTTPRedirectHandler):
             HTTPError: Always, with the redirect status code.
         """
         raise urllib.error.HTTPError(req.full_url, code, msg, headers, fp)
+
+
+def opener_handlers() -> list[urllib.request.BaseHandler]:
+    """List the handlers the real opener is built from.
+
+    Returns:
+        A handler that refuses redirects, and an HTTPS handler that requires
+        a valid server certificate for the exact host name.
+    """
+    context = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)
+    return [RefuseRedirects(), urllib.request.HTTPSHandler(context=context)]
