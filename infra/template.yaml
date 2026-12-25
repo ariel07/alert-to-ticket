@@ -47,6 +47,9 @@ Resources:
           OnFailure:
             Type: SQS
             Destination: !GetAtt FailedAlarmQueue.Arn
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Ref JiraTokenSecret
 
   AlarmTopic:
     Type: AWS::SNS::Topic
@@ -75,3 +78,8 @@ Resources:
     Type: AWS::SQS::Queue
     Properties:
       MessageRetentionPeriod: 1209600 # 14 days
+
+  JiraTokenSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: Jira API token used by the Alert-to-Ticket function.
