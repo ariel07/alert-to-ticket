@@ -37,3 +37,11 @@ Resources:
           JIRA_EMAIL: !Ref JiraEmail
           JIRA_PROJECT_KEY: !Ref JiraProjectKey
           JIRA_ISSUE_TYPE_ID: !Ref JiraIssueTypeId
+      Events:
+        AlarmNotification:
+          Type: SNS
+          Properties:
+            Topic: !Ref AlarmTopic
+
+  AlarmTopic:
+    Type: AWS::SNS::Topic
