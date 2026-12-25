@@ -42,6 +42,11 @@ Resources:
           Type: SNS
           Properties:
             Topic: !Ref AlarmTopic
+      EventInvokeConfig:
+        DestinationConfig:
+          OnFailure:
+            Type: SQS
+            Destination: !GetAtt FailedAlarmQueue.Arn
 
   AlarmTopic:
     Type: AWS::SNS::Topic
@@ -65,3 +70,8 @@ Resources:
                 aws:SourceAccount: !Ref AWS::AccountId
               ArnLike:
                 aws:SourceArn: !Sub arn:${AWS::Partition}:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:*
+
+  FailedAlarmQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 1209600 # 14 days
