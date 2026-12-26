@@ -1,8 +1,10 @@
 """Tests for reading a secret from Secrets Manager."""
 
+import boto3
 import pytest
+from botocore.config import Config
 
-from src.infrastructure.secret_store import SecretError, read_secret
+from src.infrastructure.secret_store import SecretError, read_secret, secrets_client
 
 DEMO_ARN = "arn:aws:secretsmanager:ap-southeast-1:123456789012:secret:demo"
 
@@ -45,3 +47,30 @@ def test_read_secret_rejects_a_secret_without_text(reply: dict[str, object]) -> 
     # Act / Assert
     with pytest.raises(SecretError, match="secret has no text value"):
         read_secret(client, DEMO_ARN)
+
+
+def test_secrets_client_is_created_once_with_short_timeouts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The client is reused and cannot wait longer than a few seconds."""
+    # Arrange
+    created: list[tuple[str, Config]] = []
+
+    def fake_client(service: str, *, config: Config) -> object:
+        created.append((service, config))
+        return object()
+
+    monkeypatch.setattr(boto3, "client", fake_client)
+    secrets_client.cache_clear()
+
+    # Act
+    first = secrets_client()
+    second = secrets_client()
+    secrets_client.cache_clear()
+
+    # Assert
+    assert first is second
+    [(service, config)] = created
+    assert service == "secretsmanager"
+    assert (config.connect_timeout, config.read_timeout) == (2, 3)
+    assert config.retries == {"total_max_attempts": 2}

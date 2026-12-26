@@ -1,7 +1,15 @@
 """Reading a secret from AWS Secrets Manager."""
 
 from collections.abc import Mapping
+from functools import cache
 from typing import Protocol
+
+import boto3
+from botocore.config import Config
+
+_CLIENT_CONFIG = Config(
+    connect_timeout=2, read_timeout=3, retries={"total_max_attempts": 2}
+)
 
 
 class SecretError(Exception):
@@ -32,3 +40,14 @@ def read_secret(client: SecretsClient, secret_arn: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise SecretError("secret has no text value")
     return value.strip()
+
+
+@cache
+def secrets_client() -> SecretsClient:
+    """Create the Secrets Manager client once and reuse it.
+
+    Returns:
+        A client that gives up well before the function timeout.
+    """
+    client: SecretsClient = boto3.client("secretsmanager", config=_CLIENT_CONFIG)
+    return client
