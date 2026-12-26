@@ -8,7 +8,7 @@ _REQUIRED_SETTINGS = (
     "JIRA_EMAIL",
     "JIRA_PROJECT_KEY",
     "JIRA_ISSUE_TYPE_ID",
-    "JIRA_TOKEN_PARAMETER",
+    "JIRA_TOKEN_SECRET_ARN",
 )
 
 
@@ -25,15 +25,15 @@ class Config:
         email: The email of the Jira account that owns the API token.
         project_key: The key of the Jira project that receives tickets.
         issue_type_id: The ID of the Jira issue type to create.
-        token_parameter: The name of the secret store entry that holds the
-            Jira API token. The token itself is never kept here.
+        token_secret_arn: The ARN of the secret that holds the Jira API token.
+            The token itself is never kept here.
     """
 
     cloud_id: str
     email: str
     project_key: str
     issue_type_id: str
-    token_parameter: str
+    token_secret_arn: str
 
 
 def load_config(env: Mapping[str, str]) -> Config:
@@ -56,5 +56,5 @@ def load_config(env: Mapping[str, str]) -> Config:
         email=env["JIRA_EMAIL"],
         project_key=env["JIRA_PROJECT_KEY"],
         issue_type_id=env["JIRA_ISSUE_TYPE_ID"],
-        token_parameter=env["JIRA_TOKEN_PARAMETER"],
+        token_secret_arn=env["JIRA_TOKEN_SECRET_ARN"],
     )

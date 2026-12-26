@@ -12,7 +12,7 @@ def valid_env() -> dict[str, str]:
         "JIRA_EMAIL": "demo@example.com",
         "JIRA_PROJECT_KEY": "IT",
         "JIRA_ISSUE_TYPE_ID": "10003",
-        "JIRA_TOKEN_PARAMETER": "/alert-to-ticket/jira-token",
+        "JIRA_TOKEN_SECRET_ARN": "/alert-to-ticket/jira-token",
     }
 
 
@@ -30,7 +30,7 @@ def test_load_config_reads_all_settings() -> None:
         email="demo@example.com",
         project_key="IT",
         issue_type_id="10003",
-        token_parameter="/alert-to-ticket/jira-token",  # noqa: S106
+        token_secret_arn="/alert-to-ticket/jira-token",  # noqa: S106
     )
 
 
