@@ -27,7 +27,7 @@ Resources:
       CodeUri: ../app/
       Handler: handler.lambda_handler
       Runtime: python3.14
-      Timeout: 30
+      Timeout: 40
       LoggingConfig:
         LogFormat: JSON
         ApplicationLogLevel: INFO
@@ -37,6 +37,7 @@ Resources:
           JIRA_EMAIL: !Ref JiraEmail
           JIRA_PROJECT_KEY: !Ref JiraProjectKey
           JIRA_ISSUE_TYPE_ID: !Ref JiraIssueTypeId
+          JIRA_TOKEN_SECRET_ARN: !Ref JiraTokenSecret
       Events:
         AlarmNotification:
           Type: SNS
