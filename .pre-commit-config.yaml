@@ -29,3 +29,12 @@ repos:
     hooks:
       - id: mypy
         additional_dependencies: [pytest==9.2.0]
+  - repo: local
+    hooks:
+      - id: checkov
+        name: checkov (template security)
+        language: python
+        additional_dependencies: [checkov==3.4.20]
+        entry: checkov --framework cloudformation --compact --quiet --skip-download -f
+        files: ^infra/
+        require_serial: true
