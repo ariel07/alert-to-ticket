@@ -22,6 +22,10 @@ Parameters:
 
 Resources:
   AlertToTicketFunction:
+    # checkov:skip=CKV_AWS_115:Low volume, and Jira rate limits are handled by retries.
+    # checkov:skip=CKV_AWS_116:Failed events go to FailedAlarmQueue through the on-failure destination.
+    # checkov:skip=CKV_AWS_117:Calls public HTTPS APIs only; there is no private resource to reach.
+    # checkov:skip=CKV_AWS_173:Holds no secrets, and Lambda always encrypts variables at rest.
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: ../app/
@@ -53,6 +57,7 @@ Resources:
             SecretArn: !Ref JiraTokenSecret
 
   AlarmTopic:
+    # checkov:skip=CKV_AWS_26:CloudWatch cannot publish with the free AWS managed key; a paid key is not justified here.
     Type: AWS::SNS::Topic
 
   AlarmTopicPolicy:
@@ -76,11 +81,14 @@ Resources:
                 aws:SourceArn: !Sub arn:${AWS::Partition}:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:*
 
   FailedAlarmQueue:
+    # checkov:skip=CKV_AWS_27:SQS encrypts new queues by default with its own keys (SSE-SQS).
+
     Type: AWS::SQS::Queue
     Properties:
       MessageRetentionPeriod: 1209600 # 14 days
 
   JiraTokenSecret:
+    # checkov:skip=CKV_AWS_149:Encrypted with the AWS managed key; no cross-account access is needed.
     Type: AWS::SecretsManager::Secret
     Properties:
       Description: Jira API token used by the Alert-to-Ticket function.
