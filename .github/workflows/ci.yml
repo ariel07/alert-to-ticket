@@ -71,3 +71,32 @@ jobs:
 
       - name: Check the packages for known vulnerabilities
         run: pip-audit -r requirements-dev.txt
+
+  sam-build:
+    name: Validate and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SAM_CLI_TELEMETRY: "0"
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Set up the SAM CLI
+        uses: aws-actions/setup-sam@da88d1b082e22d079debc2b7a9a175a575bbb9c0 # v3
+        with:
+          use-installer: true
+          version: "1.176.0"
+
+      - name: Validate the template
+        run: sam validate --lint
+
+      - name: Build the package
+        run: sam build
