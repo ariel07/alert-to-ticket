@@ -24,7 +24,7 @@ class JiraError(TicketError):
 class HttpResponse:
     """The parts of an HTTP reply the client uses.
 
-    # Attributes:
+    Attributes:
         status: The HTTP status code.
         body: The reply body as text.
         headers: Reply header names in lowercase, mapped to their values.
@@ -102,7 +102,7 @@ def _read_json(response: HttpResponse, *, operation: str, retryable: bool) -> An
 
 
 class JiraClient:
-    """Class the Jira Cloud REST API through injected transport."""
+    """Calls the Jira Cloud REST API through an injected transport."""
 
     def __init__(self, *, cloud_id: str, email: str, token: str, send: Send) -> None:
         """Store the site, the credentials and the transport.
@@ -169,7 +169,7 @@ class JiraClient:
 
         Args:
             issue_key: The issue key, such as `IT-1`.
-            comment: The comment bodyas an Atlassian Document Format document.
+            comment: The comment body as an Atlassian Document Format document.
 
         Raises:
             JiraError: If Jira does not accept the comment.
@@ -187,13 +187,13 @@ class JiraClient:
         Args:
             path: The part of the path after `rest/api/3`, such as `issue`.
             body: The JSON request body.
-            operation: A short name for error message, such as `create issue`.
+            operation: A short name for error messages, such as `create issue`.
 
         Returns:
             The reply, when its status is 2xx.
 
         Raises:
-            JiraError: If the reply status is not 2xxx.
+            JiraError: If the reply status is not 2xx.
         """
         headers = {
             "Authorization": self._auth,

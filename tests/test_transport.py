@@ -57,7 +57,7 @@ class FakeOpener:
     """A stand-in for a urllib opener that records requests instead of sending them."""
 
     def __init__(self, reply: FakeReply) -> None:
-        """Store the reply to the hand back."""
+        """Store the reply to hand back."""
         self.reply = reply
         self.calls: list[tuple[urllib.request.Request, float]] = []
 
@@ -68,7 +68,7 @@ class FakeOpener:
 
 
 class FailingOpener:
-    """A stand-in opener that raise the given error instead of replying."""
+    """A stand-in opener that raises the given error instead of replying."""
 
     def __init__(self, error: Exception) -> None:
         """Store the error to raise."""

@@ -6,7 +6,7 @@ from src.core.config import Config, ConfigError, load_config
 
 
 def valid_env() -> dict[str, str]:
-    """Build a complete set of sunthetic settings."""
+    """Build a complete set of synthetic settings."""
     return {
         "JIRA_CLOUD_ID": "11111111-2222-3333-4444-555555555555",
         "JIRA_EMAIL": "demo@example.com",

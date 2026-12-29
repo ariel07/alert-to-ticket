@@ -86,7 +86,7 @@ def test_parse_rejects_unknown_state(field: str) -> None:
 
 @pytest.mark.parametrize("raw", ["5", "null", "[]", '"text"'])
 def test_parse_rejects_non_object_json(raw: str) -> None:
-    """A message that is a valid JSON but not an object is rejected."""
+    """A message that is valid JSON but not an object is rejected."""
     # Act
     with pytest.raises(AlarmParseError) as excinfo:
         parse_alarm_message(raw)

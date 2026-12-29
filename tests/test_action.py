@@ -7,7 +7,7 @@ from src.core.alarm import AlarmState
 
 
 def test_alarm_without_an_open_ticket_creates_one() -> None:
-    """Anew ALARM with no open ticket creates a ticket."""
+    """A new ALARM with no open ticket creates a ticket."""
     # Arrange
     state = AlarmState.ALARM
 
@@ -19,7 +19,7 @@ def test_alarm_without_an_open_ticket_creates_one() -> None:
 
 
 def test_alarm_with_an_open_ticket_adds_a_comment() -> None:
-    """A new ALARM with an open ticket comment on it instead."""
+    """A new ALARM with an open ticket comments on it instead."""
     # Arrange
     state = AlarmState.ALARM
 

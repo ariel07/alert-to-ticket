@@ -97,7 +97,7 @@ def build_request(
     """
     _check_url(url)
     data = None if body is None else json.dumps(body).encode("utf-8")
-    # The URL passed _check_url above, so only HTTPS to the gateway reahces here
+    # The URL passed _check_url above, so only HTTPS to the gateway reaches here
     return urllib.request.Request(url, data=data, headers=headers, method=method)  # noqa: S310
 
 
@@ -124,7 +124,7 @@ def to_response(
 class RefuseRedirects(urllib.request.HTTPRedirectHandler):
     """Redirect handler that never follows a redirect.
 
-    Following a redirect would send the request handlers, including the
+    Following a redirect would send the request headers, including the
     Authorization header, to whatever address the redirect names.
     """
 

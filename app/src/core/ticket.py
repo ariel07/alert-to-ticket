@@ -83,7 +83,7 @@ def build_issue_payload(
 
     Args:
         alarm: The parsed alarm.
-        project_key: The key of the Jira project that recieves the issue.
+        project_key: The key of the Jira project that receives the issue.
         issue_type_id: The ID of the Jira issue type to create.
 
     Returns:
