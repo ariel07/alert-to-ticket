@@ -61,6 +61,8 @@ Four checks run on every pull request to `main`, and all four are required:
 
 GitHub Actions are pinned to full commit hashes, and the workflow token is read-only.
 
+The Lambda's packages are locked in `app/requirements.txt`, with exact versions and file hashes. To change one, edit `app/requirements.in` and run `pip-compile --generate-hashes --strip-extras requirements.in` in the `app/` folder.
+
 ## Requirements
 
 - Python 3.14
@@ -73,6 +75,7 @@ GitHub Actions are pinned to full commit hashes, and the workflow token is read-
 python -m venv .venv
 source .venv/bin/activate          # Git Bash on Windows: source .venv/Scripts/activate
 python -m pip install -r requirements-dev.txt
+python -m pip install -r app/requirements.txt
 
 pytest
 ```
