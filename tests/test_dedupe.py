@@ -6,7 +6,7 @@ ARN = "arn:aws:cloudwatch:us-east-1:123456789012:alarm:demo-api-errors"
 
 
 def test_build_dedupe_label_has_a_safe_format() -> None:
-    """The label is a prefix plus a lowercase hex digests, with no spaces."""
+    """The label is a prefix plus a lowercase hex digest, with no spaces."""
     # Arrange
     arn = ARN
 

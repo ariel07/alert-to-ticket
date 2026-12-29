@@ -15,7 +15,7 @@ from src.core.ticket import (
 
 
 def make_alarm(name: str = "demo-api-errors") -> Alarm:
-    """Build a synthetic alarm for test."""
+    """Build a synthetic alarm for tests."""
     return Alarm(
         name=name,
         arn=f"arn:aws:cloudwatch:us-east-1:123456789012:alarm:{name}",
@@ -147,7 +147,7 @@ def test_build_description_includes_the_alarm_description() -> None:
 
 @pytest.mark.parametrize("value", [None, ""])
 def test_build_description_skips_a_missing_alarm_description(value: str | None) -> None:
-    """An absent or empty alarm descripton adds no paragraph."""
+    """An absent or empty alarm description adds no paragraph."""
     # Arrange
     alarm = replace(make_alarm(), description=value)
 
