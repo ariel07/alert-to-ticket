@@ -6,15 +6,39 @@ on:
       - main
 
 permissions:
+  contents: read
   id-token: write
+
+concurrency: deploy-dev
 
 jobs:
   dev:
-    name: Sign in to dev
+    name: Deploy to dev
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     environment: dev
+    env:
+      SAM_CLI_TELEMETRY: "0"
     steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Set up the SAM CLI
+        uses: aws-actions/setup-sam@da88d1b082e22d079debc2b7a9a175a575bbb9c0 # v3
+        with:
+          use-installer: true
+          version: "1.176.0"
+
+      - name: Build the package
+        run: sam build
+
       - name: Sign in to AWS
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
@@ -22,6 +46,5 @@ jobs:
           aws-region: ap-southeast-1
           mask-aws-account-id: true
 
-      - name: Show which role is signed in
-        shell: bash
-        run: aws sts get-caller-identity --query Arn --output text | cut -d/ -f2
+      - name: Deploy the stack
+        run: sam deploy --no-confirm-changeset --no-fail-on-empty-changeset
