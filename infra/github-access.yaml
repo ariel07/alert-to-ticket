@@ -66,6 +66,20 @@ Resources:
                   - lambda:UpdateFunctionCode
                   - lambda:UpdateFunctionConfiguration
                 Resource: !Sub arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:alert-to-ticket-dev-*
+              - Sid: ReadTheFunctionRole
+                Effect: Allow
+                Action:
+                  - iam:GetRole
+                  - iam:GetRolePolicy
+                  - iam:ListAttachedRolePolicies
+                  - iam:ListRolePolicies
+                Resource: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/alert-to-ticket-dev-*
+              - Sid: ReadTheFailureQueue
+                Effect: Allow
+                Action:
+                  - sqs:GetQueueAttributes
+                  - sqs:ListQueueTags
+                Resource: !Sub arn:${AWS::Partition}:sqs:${AWS::Region}:${AWS::AccountId}:alert-to-ticket-dev-*
               - Sid: PassTheFunctionRole
                 Effect: Allow
                 Action:
