@@ -35,7 +35,13 @@ def test_the_role_can_only_use_the_listed_services() -> None:
     iam_actions = [action for action in actions if action.startswith("iam:")]
 
     # Assert
-    assert services == {"cloudformation", "iam", "lambda", "s3", "sts"}
-    assert iam_actions == ["iam:PassRole"]
+    assert services == {"cloudformation", "iam", "lambda", "s3", "sqs", "sts"}
+    assert iam_actions == [
+        "iam:GetRole",
+        "iam:GetRolePolicy",
+        "iam:ListAttachedRolePolicies",
+        "iam:ListRolePolicies",
+        "iam:PassRole",
+    ]
     assert "*" not in "".join(actions)
     assert '"*"' not in text
