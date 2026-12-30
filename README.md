@@ -29,7 +29,7 @@ Each alarm gets its own Jira label, built from a hash of the alarm's ARN. The fu
 
 - Running in a development stack on AWS. A real CloudWatch alarm created a ticket, and its recovery added a comment 6 minutes later.
 - Every pull request must pass CI before it can be merged.
-- Deployed by hand. Automatic deployment and a production stack are not built yet.
+- Every merge to `main` starts a deployment to that stack. A production stack is not built yet.
 
 ## Design choices
 
