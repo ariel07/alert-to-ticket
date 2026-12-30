@@ -104,5 +104,8 @@ jobs:
       - name: Validate the template
         run: sam validate --lint
 
+      - name: Validate the GitHub access template
+        run: sam validate --config-env github
+
       - name: Build the package
         run: sam build

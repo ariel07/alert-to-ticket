@@ -1,0 +1,32 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Alert-to-Ticket - lets GitHub Actions sign in to AWS without stored keys.
+
+Resources:
+  GitHubProvider:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList:
+        - sts.amazonaws.com
+
+  DevDeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: GitHub Actions jobs in the dev environment use this role.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowTheDevEnvironmentOnly
+            Effect: Allow
+            Principal:
+              Federated: !Ref GitHubProvider
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: repo:ariel07@8596393/alert-to-ticket@1493547336:environment:dev
+
+Outputs:
+  DevDeployRoleArn:
+    Description: Address of the role, for the GitHub dev environment.
+    Value: !GetAtt DevDeployRole.Arn
