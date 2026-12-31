@@ -35,7 +35,16 @@ def test_the_role_can_only_use_the_listed_services() -> None:
     iam_actions = [action for action in actions if action.startswith("iam:")]
 
     # Assert
-    assert services == {"cloudformation", "iam", "lambda", "s3", "sqs", "sts"}
+    assert services == {
+        "cloudformation",
+        "iam",
+        "lambda",
+        "logs",
+        "s3",
+        "sns",
+        "sqs",
+        "sts",
+    }
     assert iam_actions == [
         "iam:GetRole",
         "iam:GetRolePolicy",

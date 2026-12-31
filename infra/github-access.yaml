@@ -80,6 +80,21 @@ Resources:
                   - sqs:GetQueueAttributes
                   - sqs:ListQueueTags
                 Resource: !Sub arn:${AWS::Partition}:sqs:${AWS::Region}:${AWS::AccountId}:alert-to-ticket-dev-*
+              - Sid: FindTheRealNames
+                Effect: Allow
+                Action:
+                  - cloudformation:DescribeStackResource
+                Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/alert-to-ticket-dev/*
+              - Sid: SendTheTestAlarms
+                Effect: Allow
+                Action:
+                  - sns:Publish
+                Resource: !Sub arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:alert-to-ticket-dev-*
+              - Sid: ReadTheFunctionLog
+                Effect: Allow
+                Action:
+                  - logs:FilterLogEvents
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/alert-to-ticket-dev-*
               - Sid: PassTheFunctionRole
                 Effect: Allow
                 Action:
