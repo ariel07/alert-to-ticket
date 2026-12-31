@@ -9,7 +9,7 @@ def _get_message(record: object) -> str:
     """Return the Sns.Message string of one SNS record.
 
     Args:
-        record: One element of the event's Record list.
+        record: One element of the event's Records list.
 
     Returns:
         The message string of the record.
@@ -36,7 +36,7 @@ def extract_alarm_messages(event: dict[str, Any]) -> list[str]:
         The raw message string of each record, in order.
 
     Raises:
-        AlarmParseError: If the event has no records or Records is not a list.
+        AlarmParseError: If the event has no records, Records is not a list,
             or a record has no Sns.Message string.
     """
     records = event.get("Records")

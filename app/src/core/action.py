@@ -18,7 +18,7 @@ def decide_action(state: AlarmState, *, has_open_ticket: bool) -> Action:
 
     Args:
         state: The new state of the alarm.
-        has_open_ticket: whether an open ticket already exists for the alarm.
+        has_open_ticket: Whether an open ticket already exists for the alarm.
 
     Returns:
         The action the handler should take.

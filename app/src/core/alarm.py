@@ -73,7 +73,7 @@ def _get_text(data: dict[str, object], field: str) -> str:
 
     Args:
         data: The decoded alarm message.
-        field: The name of the filed to read.
+        field: The name of the field to read.
 
     Returns:
         The value of the field.
@@ -95,7 +95,7 @@ def _get_optional_text(data: dict[str, object], field: str) -> str | None:
         field: The name of the field to read.
 
     Returns:
-        The value of the field, of None if it is absent or null.
+        The value of the field, or None if it is absent or null.
 
     Raises:
         AlarmParseError: If the value is present but not a string.

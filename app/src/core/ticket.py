@@ -40,7 +40,7 @@ def build_description(alarm: Alarm) -> dict[str, Any]:
     """Build the ticket description as an ADF document.
 
     Args:
-        alarm: The parsed alarm._
+        alarm: The parsed alarm.
 
     Returns:
         An Atlassian Document Format document.
