@@ -29,7 +29,7 @@ Each alarm gets its own Jira label, built from a hash of the alarm's ARN. The fu
 
 - Running in a development stack on AWS. A real CloudWatch alarm created a ticket, and its recovery added a comment 6 minutes later.
 - Every pull request must pass CI before it can be merged.
-- Every merge to `main` starts a deployment to that stack. A production stack is not built yet.
+- Every merge to `main` deploys to that stack, and a smoke test then checks that it still works.
 
 ## Design choices
 
@@ -54,7 +54,7 @@ Four checks run on every pull request to `main`, and all four are required:
 
 | Check | What it runs |
 |---|---|
-| Lint, format and types | ruff, mypy in strict mode, checkov and file checks, through pre-commit |
+| Lint, format and types | ruff, mypy in strict mode, ShellCheck, checkov and file checks, through pre-commit |
 | Unit and integration tests | More than 150 pytest tests |
 | Dependency audit | pip-audit |
 | Validate and build | `sam validate --lint` and `sam build` |

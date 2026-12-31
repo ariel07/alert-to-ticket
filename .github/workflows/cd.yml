@@ -48,3 +48,25 @@ jobs:
 
       - name: Deploy the stack
         run: sam deploy --no-confirm-changeset --no-fail-on-empty-changeset
+
+  smoke-test:
+    name: Smoke test in dev
+    needs: dev
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: dev
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Sign in to AWS
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-southeast-1
+          mask-aws-account-id: true
+
+      - name: Run the smoke test
+        run: bash scripts/smoke_test.sh
