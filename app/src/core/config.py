@@ -1,4 +1,4 @@
-"""Loading and validating the lambda configuration."""
+"""Loading and validating the Lambda configuration."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass
