@@ -30,7 +30,7 @@ wait_for_log() {
 
 # Send the new alarm. It must create a ticket.
 aws sns publish --topic-arn "$TOPIC_ARN" --message file://logs/alarm.json --query MessageId --output text
-wait_for_log "state=ALARM action=create_tickets"
+wait_for_log "state=ALARM action=create_ticket"
 
 # The same alarm again must add a comment. Jira's search needs time to find the new ticket.
 sleep 60
